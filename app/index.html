@@ -69,8 +69,10 @@
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
     }
 
-    .channel-card:active, .row-card:active { transform: scale(0.95); transition: transform .08s ease; }
+    .channel-card:active, .row-card:active, .cat-btn:active { transform: scale(0.95); transition: transform .08s ease; }
     .row-card { transition: transform .15s ease; will-change: transform; }
+    .cat-btn { transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .cat-btn:hover { border-color: rgba(37,99,235,.6); }
 
     .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
     .hscroll > * { scroll-snap-align: start; }
@@ -81,6 +83,8 @@
     .bnav-item.active { color: #3b82f6; }
     .bnav-item.active i { transform: translateY(-1px); }
     .bnav-item i { transition: transform .15s ease; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body class="h-full antialiased selection:bg-brand-500 selection:text-white">
@@ -112,32 +116,103 @@
 
     <main id="homeMain" class="page relative z-10">
 
+      <!-- HERO: value proposition, simplified -->
       <section id="heroSection" class="relative mx-3 mt-3 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
         <div class="absolute inset-0">
           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBxnUkh7jJ8aUJjuMHL4Uo-tBVsvSC-Bv3rxH8nB_qF9hyEmEG8CItsNAJ&s=10"
-            class="w-full h-full object-cover object-center opacity-40" alt="" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/70 to-transparent"></div>
+            class="w-full h-full object-cover object-center opacity-30" alt="" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/80 to-[#0b0f19]/30"></div>
         </div>
-        <div class="relative p-5 pt-16">
-          <p class="text-[10px] font-bold tracking-widest text-blue-400 mb-1">STREAM TV NEPAL</p>
+        <div class="relative p-5 pt-14 pb-6">
+          <div class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-3">
+            <i class="fa-solid fa-bolt text-[8px]"></i> ALL-IN-ONE STREAMING
+          </div>
           <h1 class="text-2xl font-black text-white leading-tight mb-1">
             Your Screen, Your Stream
           </h1>
-          <p class="text-sm text-slate-300 mb-4">Live channels, movies & shows — all in one place.</p>
-          <div class="flex gap-2">
-            <button onclick="scrollToSection('nepali-section')"
-              class="flex-1 bg-brand-500 hover:bg-brand-600 text-white font-bold py-2.5 rounded-full text-sm shadow-lg shadow-brand-500/30">
-              <i class="fa-solid fa-play mr-1.5"></i> Watch Now
-            </button>
-            <button onclick="openCategory('nepali')"
-              class="flex-1 bg-white/10 hover:bg-white/20 text-white font-bold py-2.5 rounded-full text-sm border border-white/10">
-              <i class="fa-solid fa-tv mr-1.5"></i> Live TV
-            </button>
-          </div>
+          <p class="text-sm text-slate-300 max-w-xs">Live TV, movies & series — one app, zero clutter. Pick a category below to start watching.</p>
         </div>
       </section>
 
-      <div id="dynamicRows"></div>
+      <!-- QUICK STATS -->
+      <section class="grid grid-cols-4 gap-2 px-3 mt-4">
+        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
+          <div class="stat-number text-lg font-black text-blue-400" id="statChannels">—</div>
+          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Channels</p>
+        </div>
+        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
+          <div class="stat-number text-lg font-black text-amber-400">HD</div>
+          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Quality</p>
+        </div>
+        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
+          <div class="stat-number text-lg font-black text-green-400">0</div>
+          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Ads</p>
+        </div>
+        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
+          <div class="stat-number text-lg font-black text-purple-400">24/7</div>
+          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Live</p>
+        </div>
+      </section>
+
+      <!-- CATEGORY QUICK LINKS (Primary Navigation) -->
+      <section class="px-3 mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1 h-4 bg-amber-500 rounded-full"></span> Browse Categories
+          </h3>
+          <button onclick="openCategory('all')" class="text-xs text-blue-400 font-semibold">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openCategory('nepali')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-mountain-sun text-red-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Nepali</span>
+          </button>
+          <button onclick="openCategory('news')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-newspaper text-sky-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">News</span>
+          </button>
+          <button onclick="openCategory('sports')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-futbol text-green-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Sports</span>
+          </button>
+          <button onclick="openCategory('entertainment')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-masks-theater text-amber-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Entertainment</span>
+          </button>
+          <button onclick="openCategory('music')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-music text-purple-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Music</span>
+          </button>
+          <button onclick="openCategory('movies')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-pink-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-film text-pink-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Movies</span>
+          </button>
+          <button onclick="openCategory('kids')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-child text-cyan-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">Kids</span>
+          </button>
+          <button onclick="openCategory('all')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-border-all text-blue-400 text-sm"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-200">All Live</span>
+          </button>
+        </div>
+      </section>
 
       <div class="h-6"></div>
     </main>
@@ -249,10 +324,6 @@
       const bar = document.getElementById('searchBar');
       bar.classList.toggle('hidden');
       if (!bar.classList.contains('hidden')) document.getElementById('searchInput').focus();
-    }
-
-    function scrollToSection(id) {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // ===================== STATIC CHANNELS =====================
@@ -433,54 +504,12 @@
       return out;
     }
 
-    // ===================== RENDER HOME ROWS =====================
-    const dynamicRowsEl = document.getElementById('dynamicRows');
-
-    function rowCard(ch, i) {
-      return `
-        <div onclick="openPlayer(${i})" class="row-card shrink-0 w-[130px] cursor-pointer bg-[#161b26] rounded-xl overflow-hidden border border-slate-800 relative">
-          ${ch.badge ? `<div class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">${ch.badge}</div>` : ''}
-          <div class="aspect-square bg-white flex items-center justify-center p-4">
-            ${ch.logoUrl
-              ? `<img src="${ch.logoUrl}" class="max-h-full object-contain" alt="${ch.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="hidden text-slate-900 font-bold text-base text-center">${ch.logoText}</span>`
-              : `<span class="text-slate-900 font-bold text-base text-center">${ch.logoText}</span>`}
-          </div>
-          <div class="p-2">
-            <p class="text-[11px] font-semibold text-slate-200 truncate">${ch.name}</p>
-          </div>
-        </div>`;
+    // ===================== HOME: STATS UPDATE =====================
+    const statChannelsEl = document.getElementById('statChannels');
+    function updateStats() {
+      if (statChannelsEl) statChannelsEl.textContent = channels.length;
     }
-
-    function renderHomeRows() {
-      const groups = {};
-      channels.forEach((ch, i) => {
-        if (!ch.categoryKey) ch.categoryKey = 'entertainment';
-        if (!groups[ch.categoryKey]) groups[ch.categoryKey] = [];
-        groups[ch.categoryKey].push({ ch, i });
-      });
-
-      let html = '';
-      for (const key of CATEGORY_ORDER) {
-        const items = groups[key];
-        if (!items || !items.length) continue;
-        const meta = CATEGORY_META[key] || { label: key, color: 'bg-slate-500' };
-        html += `
-          <section id="${key}-section" class="mt-6">
-            <div class="flex items-center justify-between px-4 mb-3">
-              <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span class="w-1 h-4 ${meta.color} rounded-full"></span> ${meta.label}
-                <span class="text-[10px] text-slate-500 font-normal">(${items.length})</span>
-              </h3>
-              <button onclick="openCategory('${key}')" class="text-xs text-blue-400 font-semibold">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></button>
-            </div>
-            <div class="hscroll no-sb flex gap-3 px-4 pb-2">
-              ${items.slice(0, 12).map(({ ch, i }) => rowCard(ch, i)).join('')}
-            </div>
-          </section>`;
-      }
-      dynamicRowsEl.innerHTML = html || '<p class="px-4 py-10 text-center text-slate-500 text-sm">No channels yet — loading playlists…</p>';
-    }
-    renderHomeRows();
+    updateStats();
 
     // ===================== LOAD PLAYLISTS (with cache) =====================
     async function loadPlaylists() {
@@ -496,7 +525,7 @@
             const seen = new Set(staticChannels.map(c => c.url));
             const uniq = data.filter(c => c.url && !seen.has(c.url) && seen.add(c.url));
             channels = [...staticChannels, ...uniq];
-            renderHomeRows();
+            updateStats();
             buildFilterTabs();
             renderPanel();
             return;
@@ -523,18 +552,19 @@
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: uniq }));
         } catch (e) { /* quota exceeded, ignore */ }
-        renderHomeRows();
+        updateStats();
         buildFilterTabs();
         renderPanel();
       }
     }
     loadPlaylists();
 
-    // ===================== SEARCH =====================
+    // ===================== SEARCH (scoped to player panel) =====================
     function filterChannels() {
       const q = document.getElementById('searchInput').value.toLowerCase();
-      document.querySelectorAll('.row-card').forEach(c => {
-        c.style.display = c.querySelector('p').textContent.toLowerCase().includes(q) ? 'block' : 'none';
+      document.querySelectorAll('#panelGrid button').forEach(b => {
+        const title = b.getAttribute('title') || '';
+        b.style.display = title.toLowerCase().includes(q) ? 'flex' : 'none';
       });
     }
 
@@ -613,7 +643,7 @@
       }
 
       panelGrid.innerHTML = filtered.map(({ c, i: realIdx }) => `
-        <button onclick="playByIndex(${realIdx})"
+        <button onclick="playByIndex(${realIdx})" title="${c.name}"
           class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 transition-transform active:scale-95 ${realIdx === currentIndex ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-80'}">
           ${c.logoUrl
             ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-[12px] text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
@@ -751,6 +781,13 @@
     }
 
     function openCategory(catKey) {
+      if (catKey === 'all') {
+        // Open player with all channels
+        openPlayer(0, 'all');
+        document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+        document.querySelector('[data-nav="live"]')?.classList.add('active');
+        return;
+      }
       const idx = channels.findIndex(c => c.categoryKey === catKey);
       if (idx === -1) { openPlayer(0); return; }
       document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
@@ -758,5 +795,6 @@
       openPlayer(idx, catKey);
     }
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
