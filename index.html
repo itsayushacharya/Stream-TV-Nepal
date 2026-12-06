@@ -2,21 +2,8 @@
 <html lang="en" class="h-full bg-[#0b0f19] text-slate-100">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-  <title>Stream TV Nepal — Live TV, Movies & Series</title>
-
-  <meta name="theme-color" content="#0b0f19" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="format-detection" content="telephone=no" />
-  <link rel="manifest" href="manifest.json" />
-
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stream TV Nepal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/itsayushacharya/Stream-TV-Nepal/refs/heads/main/images/site-icon.png">
@@ -28,648 +15,567 @@
     } } }
   </script>
   <style>
-    ::-webkit-scrollbar { width: 0; height: 0; }
-    .no-sb { scrollbar-width: none; -ms-overflow-style: none; }
-    .no-sb::-webkit-scrollbar { display: none; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .channel-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .channel-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,.5); border-color: rgba(37,99,235,.5); }
+    .nav-item.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+    #playerModal { transition: opacity .3s ease, visibility .3s ease; }
+    .text-glow { text-shadow: 0 0 20px rgba(255,255,255,.1); }
 
-    html, body {
-      overscroll-behavior: none;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      touch-action: pan-x pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-      background: #0b0f19;
-      height: 100%;
-      overflow: hidden;
+    /* Mobile Menu Animation */
+    #mobileMenu { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
+    #mobileMenu.open { max-height: 500px; opacity: 1; }
+
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 9999; background: #0b0f19;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 1.5rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      opacity: 1; visibility: visible;
     }
-    input, textarea { user-select: text; -webkit-user-select: text; }
-    img { -webkit-user-drag: none; }
-
-    #appShell {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
+    #splashScreen.splash-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    @keyframes splashPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+    #splashScreen img {
+      width: 120px; height: 120px; object-fit: contain; border-radius: 20px;
+      animation: splashPulse 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(37,99,235,0.45));
     }
-
-    .app-header { padding-top: env(safe-area-inset-top); flex-shrink: 0; }
-    .bottom-nav { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
-
-    main.page {
-      position: relative;
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    #splashScreen .splash-title { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.02em; }
+    #splashScreen .splash-loader { width: 180px; height: 4px; background: #1e293b; border-radius: 9999px; overflow: hidden; margin-top: 0.5rem; }
+    #splashScreen .splash-loader span {
+      display: block; height: 100%; width: 40%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      border-radius: 9999px; animation: splashLoad 1.2s ease-in-out infinite;
     }
+    @keyframes splashLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
 
-    .stream-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .stream-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-    .stream-card:active {
-      transform: scale(0.96);
-    }
+    @keyframes subtlePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); } 70% { box-shadow: 0 0 0 10px rgba(37,99,235,0); } }
+    .download-pulse { animation: subtlePulse 2.5s infinite; }
 
-    .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
-    .hscroll > * { scroll-snap-align: start; }
-
-    #playerModal { transition: opacity .2s ease; }
-
-    .bnav-item { color: #64748b; transition: color .15s ease; }
-    .bnav-item.active { color: #3b82f6; }
-    .bnav-item.active i { transform: translateY(-1px); }
-    .bnav-item i { transition: transform .15s ease; }
+    /* Feature card hover */
+    .feature-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 35px -10px rgba(37,99,235,.25); border-color: rgba(37,99,235,.6); }
 
     .stat-number { font-variant-numeric: tabular-nums; }
-
-    .gradient-text {
-      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    @keyframes livePulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-    .live-dot { animation: livePulse 1.5s ease-in-out infinite; }
-
-    .poster-card {
-      flex-shrink: 0;
-      width: 128px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #161b26;
-      border: 1px solid #1e293b;
-      text-align: left;
-    }
-    .poster-card .poster-wrap {
-      aspect-ratio: 2/3;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .poster-card .poster-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .live-tile {
-      flex-shrink: 0;
-      width: 112px;
-    }
-    .live-tile .logo-wrap {
-      width: 112px;
-      height: 112px;
-      border-radius: 12px;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      border: 1px solid #334155;
-      position: relative;
-      overflow: hidden;
-    }
-    .live-tile .logo-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
   </style>
 </head>
-<body class="h-full antialiased selection:bg-brand-500 selection:text-white">
+<body class="h-full overflow-y-auto antialiased selection:bg-brand-500 selection:text-white">
 
-  <div id="appShell">
-    <!-- HEADER -->
-    <header class="app-header sticky top-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md border-b border-slate-800/60">
-      <div class="flex items-center justify-between h-14 px-4">
-        <div class="flex items-center font-black text-xl tracking-tight">
-          <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
+  <div id="splashScreen">
+    <img src="https://raw.githubusercontent.com/itsayushacharya/Stream-TV-Nepal/refs/heads/main/images/site-icon.png" alt="Stream TV Nepal" />
+    <div class="splash-title text-center">
+      <span class="text-blue-500">Stream</span><span class="text-white">TV Nepal</span>
+    </div>
+    <div class="splash-loader"><span></span></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo -->
+        <div class="flex items-center font-black text-2xl tracking-tighter cursor-pointer shrink-0" onclick="showView('home')">
+          <span class="text-blue-500 mr-1">Stream</span><span class="text-white">TV Nepal</span>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="toggleSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 transition-colors">
-            <i class="fa-solid fa-magnifying-glass"></i>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-5 sm:gap-8 h-full">
+          <a href="#" data-nav="home" onclick="showView('home'); return false;" class="nav-item flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white border-b-2 border-transparent h-full px-1 whitespace-nowrap transition-colors active"><i class="fa-solid fa-house"></i> Home</a>
+          <button data-nav="live" onclick="openLive()" class="nav-item flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white border-b-2 border-transparent h-full px-1 whitespace-nowrap transition-colors"><i class="fa-solid fa-tv"></i> Live TV</button>
+          <a href="movies.html" class="nav-item flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white border-b-2 border-transparent h-full px-1 whitespace-nowrap transition-colors"><i class="fa-regular fa-circle-play"></i> Movies</a>
+          <a href="series.html" class="nav-item flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white border-b-2 border-transparent h-full px-1 whitespace-nowrap transition-colors"><i class="fa-solid fa-layer-group"></i> Series</a>
+        </nav>
+
+        <!-- Right Side Actions (Desktop) -->
+        <div class="hidden md:flex items-center space-x-4">
+          
+          <!-- APP DOWNLOAD CARD -->
+          <a href="https://github.com/itsayushacharya/Stream-TV-Nepal/raw/refs/heads/main/app/Stream%20Tv%20Nepal.apk"
+             download
+             class="group flex items-center gap-3 bg-gradient-to-r from-[#1a2332] to-[#0f172a] border border-slate-700 hover:border-brand-500 rounded-xl p-1.5 pr-4 shadow-lg transition-all duration-300"
+             title="Download Android App for smooth experience">
+            <div class="w-8 h-8 bg-brand-500/20 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-brand-500/30 transition-colors">
+              <i class="fa-brands fa-android text-brand-500 text-lg"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-white font-bold text-[11px] leading-tight">Download App</span>
+              <span class="text-slate-400 text-[9px] leading-tight">Smooth experience</span>
+            </div>
+            <div class="w-6 h-6 rounded-full bg-brand-500 flex items-center justify-center ml-1 shrink-0 download-pulse">
+              <i class="fa-solid fa-download text-white text-[10px]"></i>
+            </div>
+          </a>
+
+          <!-- Search -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+            <input type="text" id="searchInputDesktop" placeholder="Search channels..." class="bg-slate-900 border border-slate-700 text-sm rounded-full pl-9 pr-4 py-1.5 focus:outline-none focus:border-brand-500 w-48 transition-all focus:w-64 placeholder-slate-500 text-white" oninput="filterChannels(this.value)">
+          </div>
+        </div>
+
+        <!-- Mobile Actions (Search & Hamburger) -->
+        <div class="md:hidden flex items-center gap-2">
+          <button onclick="openMobileSearch()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white bg-slate-800/50 rounded-lg">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </button>
+          <button onclick="toggleMobileMenu()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white bg-slate-800/50 rounded-lg">
+            <i class="fa-solid fa-bars text-lg"></i>
           </button>
         </div>
-      </div>
 
-      <div id="searchBar" class="hidden px-4 pb-3">
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="md:hidden bg-[#0b0f19] border-b border-slate-800 shadow-xl">
+      <div class="px-4 pt-2 pb-6 space-y-4">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-          <input type="text" id="searchInput" placeholder="Search channels..." oninput="filterChannels()"
-            class="w-full bg-slate-900 border border-slate-700 text-sm rounded-full pl-9 pr-10 py-2.5 focus:outline-none focus:border-brand-500 placeholder-slate-500 text-white">
-          <button onclick="toggleSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400">
-            <i class="fa-solid fa-xmark text-xs"></i>
+          <input type="text" id="mobileSearchInput" placeholder="Search channels..." class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 placeholder-slate-500 text-white" oninput="filterChannels(this.value)" onkeydown="if(event.key === 'Enter') toggleMobileMenu()">
+        </div>
+        <nav class="flex flex-col space-y-1">
+          <a href="#" onclick="showView('home'); toggleMobileMenu(); return false;" class="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">
+            <i class="fa-solid fa-house w-5 text-center text-blue-500"></i> Home
+          </a>
+          <button onclick="openLive(); toggleMobileMenu();" class="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors w-full text-left">
+            <i class="fa-solid fa-tv w-5 text-center text-blue-500"></i> Live TV
           </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <main id="homeMain" class="page relative z-10">
-
-      <!-- HERO -->
-      <section id="heroSection" class="relative mx-3 mt-3 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800/80">
-        <div class="absolute inset-0">
-          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBxnUkh7jJ8aUJjuMHL4Uo-tBVsvSC-Bv3rxH8nB_qF9hyEmEG8CItsNAJ&s=10"
-            class="w-full h-full object-cover object-center opacity-25" alt="" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/85 to-[#0b0f19]/20"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f19]/90 via-transparent to-transparent"></div>
-        </div>
-        <div class="relative p-5 pt-10 pb-6">
-          <div class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-3">
-            <i class="fa-solid fa-bolt text-[8px]"></i> ALL-IN-ONE STREAMING
+          <a href="movies.html" class="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">
+            <i class="fa-regular fa-circle-play w-5 text-center text-blue-500"></i> Movies
+          </a>
+          <a href="series.html" class="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">
+            <i class="fa-solid fa-layer-group w-5 text-center text-blue-500"></i> Series
+          </a>
+        </nav>
+        <a href="https://github.com/itsayushacharya/Stream-TV-Nepal/raw/refs/heads/main/app/stream%20tv%20nepal.apk"
+           download
+           class="flex items-center justify-between bg-gradient-to-r from-[#1a2332] to-[#0f172a] border border-slate-700 rounded-xl p-3 shadow-lg mt-2"
+           title="Download Android App">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-brand-500/20 rounded-lg flex items-center justify-center shrink-0">
+              <i class="fa-brands fa-android text-brand-500 text-xl"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-white font-bold text-sm">Download App</span>
+              <span class="text-slate-400 text-xs">Smooth experience</span>
+            </div>
           </div>
-          <h1 class="text-2xl font-black text-white leading-tight mb-1">
-            Your Screen,<br>
-            <span class="gradient-text">Your Stream</span>
-          </h1>
-          <p class="text-sm text-slate-300 max-w-xs">Live TV, movies & series — one app, zero clutter.</p>
-        </div>
-      </section>
-
-      <!-- MOVIES (4 only) -->
-      <section class="px-3 mt-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-1 h-4 bg-pink-500 rounded-full"></span> Movies
-          </h3>
-          <a href="movies.html" class="text-xs text-pink-400 font-semibold hover:text-pink-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></a>
-        </div>
-        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="movieRow"></div>
-      </section>
-
-      <!-- SERIES (4 only) -->
-      <section class="px-3 mt-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-1 h-4 bg-purple-500 rounded-full"></span> Series
-          </h3>
-          <a href="series.html" class="text-xs text-purple-400 font-semibold hover:text-purple-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></a>
-        </div>
-        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="seriesRow"></div>
-      </section>
-
-      <!-- LIVE TV (4 only) -->
-      <section class="px-3 mt-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-1 h-4 bg-red-500 rounded-full"></span> Live TV
-          </h3>
-          <button onclick="openPlayer(0)" class="text-xs text-red-400 font-semibold hover:text-red-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></button>
-        </div>
-        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="liveRow"></div>
-      </section>
-
-      <div class="h-8"></div>
-    </main>
-
-    <!-- BOTTOM NAV -->
-    <nav class="bottom-nav bg-[#0b0f19]/95 backdrop-blur-md border-t border-slate-800/60 flex-shrink-0">
-      <div class="flex items-center justify-around h-16 max-w-lg mx-auto">
-        <button onclick="showView('home')" data-nav="home" class="bnav-item active flex flex-col items-center justify-center gap-0.5 px-4 py-1">
-          <i class="fa-solid fa-house text-lg"></i>
-          <span class="text-[10px] font-semibold">Home</span>
-        </button>
-        <button onclick="openPlayer(0)" data-nav="live" class="bnav-item flex flex-col items-center justify-center gap-0.5 px-4 py-1">
-          <i class="fa-solid fa-tv text-lg"></i>
-          <span class="text-[10px] font-semibold">Live</span>
-        </button>
-        <a href="movies.html" data-nav="movies" class="bnav-item flex flex-col items-center justify-center gap-0.5 px-4 py-1">
-          <i class="fa-solid fa-film text-lg"></i>
-          <span class="text-[10px] font-semibold">Movies</span>
-        </a>
-        <a href="series.html" data-nav="series" class="bnav-item flex flex-col items-center justify-center gap-0.5 px-4 py-1">
-          <i class="fa-solid fa-layer-group text-lg"></i>
-          <span class="text-[10px] font-semibold">Series</span>
+          <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center shrink-0 download-pulse">
+            <i class="fa-solid fa-download text-white text-xs"></i>
+          </div>
         </a>
       </div>
-    </nav>
-  </div>
+    </div>
+  </header>
 
-  <!-- LIVE PLAYER MODAL -->
-  <div id="playerModal" class="fixed inset-0 z-50 bg-[#0b0f19] hidden opacity-0 flex flex-col">
-    <div class="relative bg-black w-full shrink-0 flex flex-col" style="padding-top: env(safe-area-inset-top);">
-      <div class="w-full flex items-center gap-3 px-3 py-2 bg-black z-20">
-        <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0 transition-colors">
-          <i class="fa-solid fa-arrow-left text-sm"></i>
+  <!-- HERO (updated copy, no channel list) -->
+  <section id="heroSection" class="relative w-full min-h-[450px] sm:min-h-[500px] lg:min-h-[560px] overflow-hidden bg-slate-900 border-b border-slate-800">
+    <div class="absolute inset-0">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBxnUkh7jJ8aUJjuMHL4Uo-tBVsvSC-Bv3rxH8nB_qF9hyEmEG8CItsNAJ&s=10" alt="Hero Background" class="w-full h-full object-cover object-center opacity-30 mix-blend-luminosity" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f19] via-[#0b0f19]/90 to-[#0b0f19]/40"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-transparent to-transparent"></div>
+    </div>
+    <div class="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center py-16 lg:py-24">
+      <div class="max-w-3xl z-10">
+        <div class="inline-flex items-center gap-2 bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-semibold px-3 py-1 rounded-full mb-6">
+          <i class="fa-solid fa-bolt text-[10px]"></i> All-in-one streaming platform
+        </div>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-300 leading-tight mb-2 tracking-wide text-glow">
+          Your Screen, Your Stream, <span class="text-white">Anytime</span>
+        </h2>
+        <h2 class="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-tight mb-4 flex flex-wrap items-center gap-x-4">
+          Stream <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-600">Unlimited</span>
+        </h2>
+        <p class="text-lg text-slate-300 font-medium mb-8 max-w-xl">Live TV, movies, and series — all in one place. No clutter, just entertainment.</p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="openLive()" class="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 px-8 rounded shadow-lg shadow-brand-500/30 transition-colors flex items-center gap-2">
+            <i class="fa-solid fa-tv text-sm"></i> Browse Live TV
+          </button>
+          <a href="movies.html" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold py-3 px-6 rounded transition-colors flex items-center gap-2">
+            <i class="fa-regular fa-circle-play text-sm"></i> Watch Movies
+          </a>
+          <a href="series.html" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold py-3 px-6 rounded transition-colors flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-sm"></i> Series
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN — feature-first landing (no channel grid) -->
+  <main id="homeMain" class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 relative z-10">
+
+    <!-- Quick stats / value props -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 text-center">
+        <div class="stat-number text-3xl font-black text-blue-400 mb-1" id="statChannels">—</div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Live Channels</p>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 text-center">
+        <div class="stat-number text-3xl font-black text-amber-400 mb-1">4K</div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">HD Quality</p>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 text-center">
+        <div class="stat-number text-3xl font-black text-green-400 mb-1">0</div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ads in player</p>
+      </div>
+      <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 text-center">
+        <div class="stat-number text-3xl font-black text-purple-400 mb-1">24/7</div>
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Streaming</p>
+      </div>
+    </section>
+
+    <!-- Feature cards -->
+    <section>
+      <div class="text-center mb-10">
+        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">Everything you need, <span class="text-blue-500">in one place</span></h3>
+        <p class="text-slate-400 max-w-2xl mx-auto">Stream TV Nepal brings together live channels, movies, and series with a clean, fast experience.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- Live TV -->
+        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-4">
+            <i class="fa-solid fa-tv text-blue-400 text-xl"></i>
+          </div>
+          <h4 class="text-white font-bold text-lg mb-2">Live TV Channels</h4>
+          <p class="text-slate-400 text-sm mb-5 flex-1">Nepali, Indian, sports, news, music and more — all streaming live in one player with an easy channel switcher.</p>
+          <button onclick="openLive()" class="self-start text-sm font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1">
+            Open Live TV <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <!-- Movies -->
+        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center mb-4">
+            <i class="fa-regular fa-circle-play text-pink-400 text-xl"></i>
+          </div>
+          <h4 class="text-white font-bold text-lg mb-2">Movies</h4>
+          <p class="text-slate-400 text-sm mb-5 flex-1">Browse a growing collection of movies across genres. Curated and ready to watch whenever you are.</p>
+          <a href="movies.html" class="self-start text-sm font-semibold text-pink-400 hover:text-pink-300 flex items-center gap-1">
+            Browse Movies <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+
+        <!-- Series -->
+        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mb-4">
+            <i class="fa-solid fa-layer-group text-purple-400 text-xl"></i>
+          </div>
+          <h4 class="text-white font-bold text-lg mb-2">Series & Shows</h4>
+          <p class="text-slate-400 text-sm mb-5 flex-1">Catch up on popular series and shows. Organized by season and episode for a seamless binge.</p>
+          <a href="series.html" class="self-start text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1">
+            Explore Series <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Category quick links (no channel list, just buttons) -->
+    <section>
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold text-white tracking-wide border-l-4 border-blue-500 pl-3">Jump into a category</h3>
+        <button onclick="openLive()" class="text-xs text-blue-400 hover:text-blue-300 font-semibold">
+          See all live <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>
         </button>
-        <div class="min-w-0 flex-1">
-          <h2 id="modalChannelTitle" class="text-white font-bold text-sm truncate">Channel Name</h2>
-          <p class="text-[10px] text-red-500 font-bold flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span> LIVE
-          </p>
-        </div>
       </div>
-
-      <div class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
-        <video id="videoPlayer" class="w-full h-full object-contain" playsinline webkit-playsinline muted></video>
-        <div id="loadingOverlay" class="absolute inset-0 flex items-center justify-center bg-black/40 z-10 pointer-events-none">
-          <div class="w-10 h-10 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
-        </div>
-        <div id="errorOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0f19]/95 hidden text-center p-6 z-10">
-          <i class="fa-solid fa-triangle-exclamation text-red-500 text-3xl mb-2"></i>
-          <h3 class="text-white font-bold text-base mb-1">Stream Unavailable</h3>
-          <p id="errorMessage" class="text-slate-400 text-xs max-w-xs mb-3"></p>
-          <button onclick="retryStream()" class="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors">
-            <i class="fa-solid fa-rotate-right mr-1"></i> Retry
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between px-4 py-2 bg-[#161b26] border-b border-slate-800 z-20">
-        <div class="flex items-center gap-4">
-          <button onclick="togglePlay()" id="btnPlayPause" class="text-white hover:text-blue-400 transition-colors">
-            <i class="fa-solid fa-pause text-lg"></i>
-          </button>
-          <button onclick="toggleMute()" id="btnMute" class="text-white hover:text-blue-400 transition-colors">
-            <i class="fa-solid fa-volume-xmark text-lg"></i>
-          </button>
-        </div>
-        <div>
-          <button onclick="toggleFullscreen()" id="btnFullscreen" class="text-white hover:text-blue-400 transition-colors">
-            <i class="fa-solid fa-expand text-lg"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex-1 flex flex-col overflow-hidden bg-[#0b0f19]">
-      <div class="px-3 py-3 shrink-0 bg-[#0b0f19] border-b border-slate-800/50">
-        <div class="flex gap-2 overflow-x-auto no-sb" id="filterTabs">
-          <button data-f="all" class="ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-blue-600 text-white shadow-lg shadow-blue-500/30">All</button>
-        </div>
-      </div>
-      <div class="flex-1 overflow-y-auto no-sb p-3">
-        <div id="panelGrid" class="grid grid-cols-4 gap-3"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MOVIE / SERIES DETAIL + PLAYER OVERLAY -->
-  <div id="detailOverlay" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4" onclick="if(event.target===this)closeDetail()">
-    <div class="w-full max-w-md bg-[#161b26] border border-slate-700 rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto relative">
-      <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div id="dPoster" class="h-72 bg-slate-800 bg-cover bg-center relative">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#161b26] via-transparent to-transparent"></div>
-      </div>
-      <div class="p-5 -mt-16 relative">
-        <h2 id="dTitle" class="text-xl font-extrabold text-white mb-2"></h2>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-3">
-          <span id="dRating" class="text-yellow-400 font-bold"></span><span>•</span>
-          <span id="dGenre"></span>
-        </div>
-        <p id="dDesc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
-        <button id="dPlay" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-full text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-brand-500/30">
-          <i class="fa-solid fa-play"></i> Play Now
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <button onclick="openCategory('nepali')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-red-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-red-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-mountain-sun text-red-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Nepali</span>
+        </button>
+        <button onclick="openCategory('news')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-sky-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-sky-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-newspaper text-sky-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">News</span>
+        </button>
+        <button onclick="openCategory('sports')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-green-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-green-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-futbol text-green-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Sports</span>
+        </button>
+        <button onclick="openCategory('entertainment')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-masks-theater text-amber-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Entertainment</span>
+        </button>
+        <button onclick="openCategory('music')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-purple-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-music text-purple-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Music</span>
+        </button>
+        <button onclick="openCategory('movies')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-pink-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-pink-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-film text-pink-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Movies</span>
+        </button>
+        <button onclick="openCategory('kids')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-cyan-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-child text-cyan-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Kids</span>
+        </button>
+        <button onclick="openLive()" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-blue-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-border-all text-blue-400"></i>
+          </div>
+          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">All Live</span>
         </button>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MEDIA PLAYER (movies/series) -->
-  <div id="mediaPlayer" class="fixed inset-0 z-[70] bg-black hidden flex-col">
-    <div class="flex items-center gap-3 px-4 py-3 bg-black/90 z-20 shrink-0" style="padding-top: calc(env(safe-area-inset-top) + 8px);">
-      <button onclick="closeMedia()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white shrink-0">
-        <i class="fa-solid fa-arrow-left"></i>
-      </button>
-      <p id="mediaTitle" class="text-white font-bold text-sm truncate flex-1"></p>
-    </div>
-    <div class="flex-1 relative bg-black">
-      <iframe id="mediaFrame" class="w-full h-full border-0 hidden" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
-      <video id="mediaVideo" class="w-full h-full object-contain hidden" playsinline webkit-playsinline controls></video>
-      <div id="mediaLoader" class="absolute inset-0 flex items-center justify-center bg-black/80 hidden">
-        <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-brand-500 animate-spin"></div>
+    <!-- Download app banner -->
+    <section class="bg-gradient-to-r from-[#1a2332] to-[#0f172a] border border-slate-700 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+      <div class="w-16 h-16 rounded-2xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center shrink-0">
+        <i class="fa-brands fa-android text-brand-400 text-3xl"></i>
       </div>
+      <div class="flex-1 text-center sm:text-left">
+        <h3 class="text-white font-bold text-xl mb-1">Get the Android App</h3>
+        <p class="text-slate-400 text-sm">A smoother, faster experience built for mobile. Install it in seconds.</p>
+      </div>
+      <a href="https://github.com/itsayushacharya/Stream-TV-Nepal/raw/refs/heads/main/app/Stream%20Tv%20Nepal.apk"
+         download
+         class="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 px-6 rounded-lg shadow-lg shadow-brand-500/30 transition-colors flex items-center gap-2 shrink-0 download-pulse">
+        <i class="fa-solid fa-download text-sm"></i> Download APK
+      </a>
+    </section>
+
+  </main>
+
+  <!-- PLAYER MODAL -->
+  <div id="playerModal" class="fixed inset-0 z-50 bg-[#0b0f19] hidden opacity-0 overflow-y-auto">
+    <div class="max-w-[1600px] mx-auto p-3 sm:p-5 grid gap-4 lg:grid-cols-[1fr_400px] lg:h-full lg:grid-rows-1">
+      <div class="flex flex-col gap-4 min-h-0">
+        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
+          <video id="videoPlayer" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>
+          <button onclick="closePlayer()" class="absolute top-3 left-3 z-20 bg-black/60 hover:bg-black/80 text-white w-9 h-9 rounded-full">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div id="loadingOverlay" class="absolute inset-0 flex items-center justify-center bg-black/50 hidden z-10">
+            <div class="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+          </div>
+          <div id="errorOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0f19]/95 hidden text-center p-6 z-10">
+            <i class="fa-solid fa-triangle-exclamation text-red-500 text-4xl mb-3"></i>
+            <h3 class="text-white font-bold text-xl mb-1">Stream Unavailable</h3>
+            <p id="errorMessage" class="text-slate-400 text-sm max-w-md mb-4"></p>
+            <button onclick="retryStream()" class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2 rounded font-medium">
+              <i class="fa-solid fa-rotate-right mr-2"></i>Retry
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 bg-[#161b26] border border-slate-800 rounded-xl p-4">
+          <div class="w-12 h-12 rounded bg-white flex items-center justify-center overflow-hidden shrink-0">
+            <img id="onNowLogo" class="max-w-full max-h-full object-contain" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-slate-400">On Now</p>
+            <h2 id="modalChannelTitle" class="text-white font-bold text-lg truncate">Channel</h2>
+          </div>
+          <button onclick="closePlayer()" class="border border-blue-500/60 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-500/10">Back to Home</button>
+        </div>
+      </div>
+      <aside class="flex flex-col gap-3 min-h-0 h-[70vh] lg:h-full">
+        <div class="flex items-center gap-2 bg-[#111827] border border-slate-800 rounded-xl p-2">
+          <div class="flex gap-1 overflow-x-auto text-sm font-semibold" id="filterTabs"></div>
+          <input id="panelSearch" placeholder="Search" class="ml-auto min-w-0 w-24 bg-slate-900 border border-slate-700 rounded-full px-3 py-1.5 text-sm text-white focus:outline-none focus:border-brand-500" />
+        </div>
+        <div class="flex-1 overflow-y-auto bg-[#111827] border border-slate-800 rounded-xl p-3">
+          <div id="panelGrid" class="grid grid-cols-3 gap-3"></div>
+        </div>
+      </aside>
     </div>
   </div>
 
   <script>
-    (function androidBack() {
-      let pushed = false;
-      window.__androidGuard = {
-        pushGuard() { if (!pushed) { history.pushState({ g: 1 }, ''); pushed = true; } },
-        popGuard() { if (pushed) { history.back(); pushed = false; } }
-      };
-      window.addEventListener('popstate', () => {
-        pushed = false;
-        if (!document.getElementById('mediaPlayer').classList.contains('hidden')) { closeMedia(); return; }
-        if (!document.getElementById('detailOverlay').classList.contains('hidden')) { closeDetail(); return; }
-        const pm = document.getElementById('playerModal');
-        if (pm && !pm.classList.contains('hidden') && getComputedStyle(pm).opacity !== '0') {
-          if (typeof closePlayer === 'function') closePlayer();
-          return;
-        }
-      });
+    // ===================== MOBILE MENU & SEARCH =====================
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('open');
+    }
+
+    function openMobileSearch() {
+      const menu = document.getElementById('mobileMenu');
+      const input = document.getElementById('mobileSearchInput');
+      if (!menu.classList.contains('open')) menu.classList.add('open');
+      setTimeout(() => input.focus(), 300);
+    }
+
+    // ===================== SPLASH =====================
+    (function initSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (sessionStorage.getItem('stn_splash_shown')) { splash.classList.add('splash-hidden'); return; }
+      sessionStorage.setItem('stn_splash_shown', '1');
+      const hideSplash = () => { setTimeout(() => splash.classList.add('splash-hidden'), 900); };
+      if (document.readyState === 'complete') hideSplash();
+      else window.addEventListener('load', hideSplash);
+      setTimeout(() => splash.classList.add('splash-hidden'), 3500);
     })();
 
-    function toggleSearch() {
-      const bar = document.getElementById('searchBar');
-      bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden')) document.getElementById('searchInput').focus();
-    }
-
-    // ===================== LIVE CHANNELS =====================
+    // ===================== CHANNELS DATA =====================
     const staticChannels = [
-      { id: "aaj-tak-hd", name: "Aaj Tak HD", categoryKey: "news", logoText: "AT", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Aaj_Tak_Logo.svg/512px-Aaj_Tak_Logo.svg.png",
-        url: "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8" },
-      { id: "abp-news", name: "ABP News", categoryKey: "news", logoText: "ABP", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/ABP_News_logo.svg/512px-ABP_News_logo.svg.png",
-        url: "https://d2q8xqis9o7c6e.cloudfront.net/abpnews/index.m3u8" },
-      { id: "ndtv-24x7", name: "NDTV 24x7", categoryKey: "news", logoText: "NDTV", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/NDTV_24x7_logo.svg/512px-NDTV_24x7_logo.svg.png",
-        url: "https://ndtv24x7elemarchana.akamaized.net/hls/live/2005693/ndtv24x7/ndtv24x7master.m3u8" },
-      { id: "republic-bharat", name: "Republic Bharat", categoryKey: "news", logoText: "RB", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Republic_Bharat_logo.svg/512px-Republic_Bharat_logo.svg.png",
-        url: "https://republic.pc.cdn.bitgravity.com/live/republicbharat/index.m3u8" },
-      { id: "india-today", name: "India Today", categoryKey: "news", logoText: "IT", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/India_Today_Logo.svg/512px-India_Today_Logo.svg.png",
-        url: "https://indiatodaylive.akamaized.net/hls/live/2010609/indiatodaylive/index.m3u8" },
-      { id: "news18-india", name: "News18 India", categoryKey: "news", logoText: "N18", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/News18_India_Logo.svg/512px-News18_India_Logo.svg.png",
-        url: "https://news18india-lh.akamaihd.net/i/news18india_1@192720/master.m3u8" },
-      { id: "zee-news", name: "Zee News", categoryKey: "news", logoText: "ZN", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Zee_News_logo.svg/512px-Zee_News_logo.svg.png",
-        url: "https://zeenews-lh.akamaihd.net/i/zeenews_1@192716/master.m3u8" },
-      { id: "dd-news", name: "DD News", categoryKey: "news", logoText: "DDN", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/DD_News_logo.svg/512px-DD_News_logo.svg.png",
-        url: "https://ddnews-live.akamaized.net/hls/live/2024683/ddnews/index.m3u8" },
-      { id: "dd-sports-hd", name: "DD Sports HD", categoryKey: "sports", logoText: "DDS", badge: "HD",
-        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIp1mbSgFtwwA0HxPug2c-yCdWIoygfy822UaKHcsIxw&s",
-        url: "https://mumbai-edge.smartplaytv.in/DDSportsHD/tracks-v1a1/mono.m3u8" },
-      { id: "9xm", name: "9XM", categoryKey: "music", logoText: "9XM", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/9XM_logo.svg/512px-9XM_logo.svg.png",
-        url: "https://9xjio.wiseplayout.com/9XM/master.m3u8" },
-      { id: "mtv-india", name: "MTV India", categoryKey: "music", logoText: "MTV", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/MTV_Logo_2010.svg/512px-MTV_Logo_2010.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/MTVIndia/index.m3u8" },
-      { id: "channel-v", name: "Channel V", categoryKey: "music", logoText: "V", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Channel_V_logo.svg/512px-Channel_V_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/ChannelV/index.m3u8" },
-      { id: "b4u-music", name: "B4U Music", categoryKey: "music", logoText: "B4U", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/B4U_Music_logo.svg/512px-B4U_Music_logo.svg.png",
-        url: "https://streams.tangotv.in/B4UMUSIC/ORIGIN/index.m3u8" },
-      { id: "mastiii", name: "Mastiii", categoryKey: "music", logoText: "M3", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mastiii_logo.svg/512px-Mastiii_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/Mastiii/index.m3u8" },
-      { id: "star-plus", name: "Star Plus", categoryKey: "entertainment", logoText: "SP", badge: "HD",
-        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTn2-m9-_smm4H59l5-7HpMb0i80SFTJ8LQTF8IgoaFPw&s=10",
+      { id: "star-plus", name: "Star Plus", category: "Entertainment", categoryKey: "entertainment", logoText: "SP",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTn2-m9-_smm4H59l5-7HpMb0i80SFTJ8LQTF8IgoaFPw&s=10", badge: "HD",
         url: "https://d1rc86nwwc9fag.cloudfront.net/260723/starplusuk_2500/chunklist.m3u8" },
-      { id: "colours-hd", name: "Colours HD", categoryKey: "entertainment", logoText: "CHD", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/1/19/Colors_TV_logo.svg",
+      { id: "colours-hd", name: "Colours HD", category: "Entertainment", categoryKey: "entertainment", logoText: "CHD",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/1/19/Colors_TV_logo.svg", badge: "HD",
         url: "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsme.smil/chunklist_b896000.m3u8" },
-      { id: "star-bharat", name: "Star Bharat", categoryKey: "entertainment", logoText: "SB", badge: "SD/HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/en/a/a7/Star_Bharat_Logo.png",
+      { id: "star-bharat", name: "Star Bharat", category: "Entertainment", categoryKey: "entertainment", logoText: "SB",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/en/a/a7/Star_Bharat_Logo.png", badge: "SD/HD",
         url: "https://d1taaads3ztvmu.cloudfront.net/120723/smil:lifeokuk.smil/chunklist_b896000.m3u8" },
-      { id: "and-tv-hd", name: "&TV HD", categoryKey: "entertainment", logoText: "&TV", badge: "HD",
-        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwA4TUz7FLhcMAB_Oby0_6fPz4DK9hwr2Xwxb5KeVSNQ&s=10",
+      { id: "and-tv-hd", name: "&TV HD", category: "Entertainment", categoryKey: "entertainment", logoText: "&TV",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwA4TUz7FLhcMAB_Oby0_6fPz4DK9hwr2Xwxb5KeVSNQ&s=10", badge: "HD",
         url: "https://3f56f997.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/62ee2b4c-539c-4838-abb7-b105ad18061d/5.m3u8" },
-      { id: "sony-ent", name: "Sony Entertainment", categoryKey: "entertainment", logoText: "SET", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Sony_Entertainment_Television_logo.svg/512px-Sony_Entertainment_Television_logo.svg.png",
-        url: "http://103.175.242.10:8080/sonyent10/index.m3u8" },
-      { id: "comedy-central-india", name: "Comedy Central India", categoryKey: "entertainment", logoText: "CC", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Comedy_Central_2019.svg/512px-Comedy_Central_2019.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/ComedyCentralIndia/index.m3u8" },
-      { id: "discovery-india", name: "Discovery India", categoryKey: "entertainment", logoText: "DISC", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Discovery_Channel_logo_%282019%29.svg/512px-Discovery_Channel_logo_%282019%29.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/DiscoveryIndia/index.m3u8" },
-      { id: "animal-planet", name: "Animal Planet", categoryKey: "entertainment", logoText: "AP", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Animal_Planet_logo.svg/512px-Animal_Planet_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/AnimalPlanet/index.m3u8" },
-      { id: "nat-geo", name: "National Geographic", categoryKey: "entertainment", logoText: "NG", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/National_Geographic_Logo_2016.svg/512px-National_Geographic_Logo_2016.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/NatGeo/index.m3u8" },
-      { id: "history-tv", name: "History TV18", categoryKey: "entertainment", logoText: "HIST", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/History_TV18_logo.svg/512px-History_TV18_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/HistoryTV18/index.m3u8" },
-      { id: "travel-xp", name: "Travel XP", categoryKey: "entertainment", logoText: "TXP", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Travelxp_logo.svg/512px-Travelxp_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/TravelXP/index.m3u8" },
-      { id: "food-food", name: "Food Food", categoryKey: "entertainment", logoText: "FF", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/FoodFood_logo.svg/512px-FoodFood_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/FoodFood/index.m3u8" },
-      { id: "zoom", name: "Zoom", categoryKey: "entertainment", logoText: "ZOOM", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Zoom_TV_logo.svg/512px-Zoom_TV_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/Zoom/index.m3u8" },
-      { id: "b4umovies", name: "B4U Movies", categoryKey: "movies", logoText: "B4U", badge: "HD",
-        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEnzxdP8-VmS1m5nxukY7H-EI3TiuHbD7D7I-CZQYGkg&s",
-        url: "https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8" },
-      { id: "star-gold", name: "Star Gold", categoryKey: "movies", logoText: "SG", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Star_Gold_logo.svg/512px-Star_Gold_logo.svg.png",
-        url: "https://d1rc86nwwc9fag.cloudfront.net/260723/stargolduk_2500/chunklist.m3u8" },
-      { id: "sony-max", name: "Sony Max", categoryKey: "movies", logoText: "SM", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Sony_MAX_logo.svg/512px-Sony_MAX_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/SonyMax/index.m3u8" },
-      { id: "zee-cinema", name: "Zee Cinema", categoryKey: "movies", logoText: "ZC", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Zee_Cinema_logo.svg/512px-Zee_Cinema_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/ZeeCinema/index.m3u8" },
-      { id: "set-max", name: "SET Max", categoryKey: "movies", logoText: "MAX", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/SET_Max_logo.svg/512px-SET_Max_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/SETMax/index.m3u8" },
-      { id: "colors-cineplex", name: "Colors Cineplex", categoryKey: "movies", logoText: "CC", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Colors_Cineplex_logo.svg/512px-Colors_Cineplex_logo.svg.png",
-        url: "https://d1l4jgwfvc1j3f.cloudfront.net/ColorsCineplex/index.m3u8" }
+      { id: "dd-sports-hd", name: "DD Sports HD", category: "Sports", categoryKey: "sports", logoText: "DDS",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIp1mbSgFtwwA0HxPug2c-yCdWIoygfy822UaKHcsIxw&s", badge: "HD",
+        url: "https://mumbai-edge.smartplaytv.in/DDSportsHD/tracks-v1a1/mono.m3u8" },
+      { id: "b4umovies", name: "B4U Movies", category: "Movies", categoryKey: "movies", logoText: "B4U",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEnzxdP8-VmS1m5nxukY7H-EI3TiuHbD7D7I-CZQYGkg&s", badge: "HD",
+        url: "https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8" }
     ];
 
-    // ===================== HOME DATA: 4 LIVE =====================
-    const homeLive = [
-      staticChannels.find(c => c.id === "aaj-tak-hd"),
-      staticChannels.find(c => c.id === "dd-sports-hd"),
-      staticChannels.find(c => c.id === "9xm"),
-      staticChannels.find(c => c.id === "star-plus")
+    let channels = [...staticChannels];
+
+    const PLAYLISTS = [
+      { name: "India (Hindi & more)", url: "https://iptv-org.github.io/iptv/countries/in.m3u", defaultCategory: "entertainment" },
+      { name: "Nepal", url: "https://iptv-org.github.io/iptv/countries/np.m3u", defaultCategory: "nepali" }
     ];
 
-    // ===================== HOME DATA: 4 MOVIES =====================
-    const homeMovies = [
-      { title: "Jerry on Top", genre: "Comedy / Drama", rating: "7.2",
-        poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f5/Jerry_on_Top.jpg/250px-Jerry_on_Top.jpg",
-        desc: "A young man navigates love, friendship, and family expectations in this heartwarming Nepali comedy-drama.",
-        url: "https://ia601808.us.archive.org/8/items/jerry-on-top-full-movie-anmol-k.-c-jassita-gurung-aanchal-sharma-new-nepali-movie/Jerry%20on%20Top%20%E0%A4%9C%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%85%E0%A4%A8%20%E0%A4%9F%E0%A4%AA%20Full%20Movie%20Anmol%20K.C%20Jassita%20Gurung%20Aanchal%20Sharma-%20New%20Nepali%20Movie.ia.mp4" },
-      { title: "Behuli from Meghauli", genre: "Drama / Family", rating: "7.5",
-        poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRILmM0oYLE7gDiBCRf5N1fp47KAUW0JBdr_JZQeDkZ9A&s=10",
-        desc: "A touching Nepali family drama exploring tradition, love, and the journey of a bride from Meghauli.",
-        url: "https://ia801600.us.archive.org/29/items/behuli-from-meghauli-new-nepali-full-movie-4-k-swastima-khadka-nischal-basnet-simran-rakshya/BEHULI%20from%20MEGHAULI%20New%20Nepali%20Full%20Movie%204K%20Swastima%20Khadka%20Nischal%20Basnet%20Simran%20Rakshya.ia.mp4" },
-      { title: "Raid 2", genre: "Thriller", rating: "6.2",
-        poster: "https://m.media-amazon.com/images/M/MV5BOTI4YWMzOGYtODkzYS00NTEyLWFmMzYtMzJkOGZmOWZlNThhXkEyXkFqcGc@._V1_.jpg",
-        desc: "IPS officer Patnaik investigates Dada Bhai, a respected local figure in Bhoj.",
-        url: "https://streamimdb.ru/embed/movie/tt13451410" },
-      { title: "Shelter", genre: "Thriller", rating: "6.2",
-        poster: "https://m.media-amazon.com/images/M/MV5BMzI2ODY3MzQtYzllNy00YWM1LWExZTgtOGIwNjk2MmE2MmY2XkEyXkFqcGc@._V1_.jpg",
-        desc: "A former assassin defends a stranded girl against execution squads.",
-        url: "https://streamimdb.ru/embed/movie/tt32357218" }
-    ];
+    const CATEGORY_META = {
+      "nepali":        { label: "Nepali",         color: "border-red-500"     },
+      "news":          { label: "News",           color: "border-sky-500"     },
+      "entertainment": { label: "Entertainment",  color: "border-amber-500"   },
+      "music":         { label: "Music",          color: "border-purple-500"  },
+      "sports":        { label: "Sports",         color: "border-green-500"   },
+      "movies":        { label: "Movies",         color: "border-pink-500"    },
+      "kids":          { label: "Kids",           color: "border-cyan-500"    }
+    };
+    const CATEGORY_ORDER = ["nepali", "news", "entertainment", "music", "sports", "movies", "kids"];
 
-    // ===================== HOME DATA: 4 SERIES =====================
-    const homeSeries = [
-      { title: "Panchayat S1-4", genre: "Comedy / Drama", rating: "9.0",
-        poster: "https://m.media-amazon.com/images/M/MV5BNjMwYWMxNjYtY2I2NC00OWE0LTg4MmQtMmI5ZGI2NzU4ODhiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
-        desc: "An engineering grad becomes secretary of a Panchayat in rural UP.",
-        url: "https://streamimdb.ru/embed/tv/tt12004706" },
-      { title: "Gullak S1-5", genre: "Family / Comedy", rating: "9.1",
-        poster: "https://i.pinimg.com/736x/26/33/50/263350b944e1b0c5151cc9cb95b10b47.jpg",
-        desc: "Relatable tales of the Mishra family in the heart of India.",
-        url: "https://streamimdb.ru/embed/tv/tt10530900" },
-      { title: "The Boys S1-5", genre: "Satire", rating: "8.5",
-        poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMhlx0wpKRG9fPPwRh9rXEV2Bw71HNMJHi5q3Q5q3iOxj09T1AxeWRwcg&s=10",
-        desc: "Vigilantes take down corrupt superheroes who abuse their powers.",
-        url: "https://streamimdb.ru/embed/tv/tt1190634" },
-      { title: "Farzi", genre: "Thriller", rating: "8.4",
-        poster: "https://m.media-amazon.com/images/M/MV5BNDY2OWMxNzgtZGQ4Ny00ODI3LTk3MTAtYjM4N2U4ZGI3ZGY1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
-        desc: "A gritty story set in the underbelly of modern entertainment.",
-        url: "https://streamimdb.ru/embed/tv/tt15477488" }
-    ];
-
-    // ===================== RENDER HOME ROWS =====================
-    function renderHomeRows() {
-      // MOVIES
-      document.getElementById('movieRow').innerHTML = homeMovies.map((m, i) => `
-        <button onclick="openDetail('movie', ${i})" class="poster-card stream-card group">
-          <div class="poster-wrap">
-            ${m.poster
-              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
-              : `<i class="fa-solid fa-film text-3xl text-slate-600"></i>`}
-          </div>
-          <div class="p-1.5">
-            <p class="text-[11px] font-semibold text-slate-200 truncate">${m.title}</p>
-            <p class="text-[10px] text-slate-500 truncate">★ ${m.rating} • ${m.genre}</p>
-          </div>
-        </button>
-      `).join('');
-
-      // SERIES
-      document.getElementById('seriesRow').innerHTML = homeSeries.map((m, i) => `
-        <button onclick="openDetail('series', ${i})" class="poster-card stream-card group">
-          <div class="poster-wrap">
-            ${m.poster
-              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
-              : `<i class="fa-solid fa-layer-group text-3xl text-slate-600"></i>`}
-          </div>
-          <div class="p-1.5">
-            <p class="text-[11px] font-semibold text-slate-200 truncate">${m.title}</p>
-            <p class="text-[10px] text-slate-500 truncate">★ ${m.rating} • ${m.genre}</p>
-          </div>
-        </button>
-      `).join('');
-
-      // LIVE
-      document.getElementById('liveRow').innerHTML = homeLive.filter(Boolean).map((c) => {
-        const realIdx = staticChannels.findIndex(x => x.id === c.id);
-        return `
-          <button onclick="openPlayer(${realIdx})" class="live-tile stream-card group">
-            <div class="logo-wrap group-hover:border-red-500/50 transition-colors">
-              ${c.logoUrl
-                ? `<img src="${c.logoUrl}" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-sm text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
-                : `<span class="text-slate-900 font-bold text-sm">${c.logoText}</span>`}
-              <span class="absolute top-1 right-1 bg-red-600 text-white text-[8px] font-bold px-1 py-0.5 rounded">LIVE</span>
-            </div>
-            <span class="text-[10px] text-slate-300 font-semibold truncate block w-full text-center mt-1.5">${c.name}</span>
-          </button>`;
-      }).join('');
+    function detectCategory(groupTitle, name, defaultCategory) {
+      const g = (groupTitle || '').toLowerCase();
+      const n = (name || '').toLowerCase();
+      if (/nepal/.test(g)) return 'nepali';
+      if (/sport|cricket|football|soccer|nba|tennis|f1|motogp/.test(g) || /\bsports?\b|\bcricket\b/.test(n)) return 'sports';
+      if (/music|song|mtv|vh1/.test(g) || /\bmusic\b|\bmtv\b/.test(n)) return 'music';
+      if (/kid|child|cartoon|toon|junior/.test(g) || /\bkids?\b|cartoon|\btoon\b/.test(n)) return 'kids';
+      if (/movie|cinema|film|bollywood|hollywood/.test(g) || /\bmovies?\b|\bcinema\b|\bfilms?\b/.test(n)) return 'movies';
+      if (/news/.test(g) || /\bnews\b/.test(n)) return 'news';
+      if (/entertainment|serial|drama|comedy|reality|show/.test(g)) return 'entertainment';
+      return defaultCategory || 'entertainment';
     }
 
-    // ===================== DETAIL SHEET =====================
-    function openDetail(kind, i) {
-      const item = kind === 'movie' ? homeMovies[i] : homeSeries[i];
-      if (!item) return;
-      document.getElementById('dPoster').style.backgroundImage = item.poster ? `url('${item.poster}')` : '';
-      document.getElementById('dTitle').textContent = item.title;
-      document.getElementById('dRating').textContent = '★ ' + item.rating;
-      document.getElementById('dGenre').textContent = item.genre;
-      document.getElementById('dDesc').textContent = item.desc || '';
-      document.getElementById('dPlay').onclick = () => { closeDetail(); playMedia(item); };
-      const ov = document.getElementById('detailOverlay');
-      ov.classList.remove('hidden');
-      ov.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      window.__androidGuard?.pushGuard();
-    }
-    function closeDetail() {
-      const ov = document.getElementById('detailOverlay');
-      ov.classList.add('hidden');
-      ov.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    // ===================== MEDIA PLAYER (movie/series) =====================
-    const mediaPlayer = document.getElementById('mediaPlayer');
-    const mediaFrame  = document.getElementById('mediaFrame');
-    const mediaVideo  = document.getElementById('mediaVideo');
-    const mediaLoader = document.getElementById('mediaLoader');
-    let mediaHls = null;
-
-    function playMedia(item) {
-      const url = item.url || '';
-      mediaPlayer.classList.remove('hidden');
-      mediaPlayer.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('mediaTitle').textContent = item.title;
-      window.__androidGuard?.pushGuard();
-
-      mediaFrame.classList.add('hidden');
-      mediaVideo.classList.add('hidden');
-      mediaLoader.classList.remove('hidden');
-      mediaFrame.src = '';
-      if (mediaHls) { mediaHls.destroy(); mediaHls = null; }
-      mediaVideo.pause(); mediaVideo.removeAttribute('src'); mediaVideo.load();
-
-      const isHls = /\.m3u8(\?|$)/.test(url);
-      const isMp4 = /\.(mp4|webm|ogg|mov)(\?|$)/.test(url);
-
-      if (isHls || isMp4) {
-        mediaVideo.classList.remove('hidden');
-        if (isHls && window.Hls && Hls.isSupported()) {
-          mediaHls = new Hls({ enableWorker: true, lowLatencyMode: false });
-          mediaHls.loadSource(url);
-          mediaHls.attachMedia(mediaVideo);
-          mediaHls.on(Hls.Events.MANIFEST_PARSED, () => {
-            mediaLoader.classList.add('hidden');
-            mediaVideo.play().catch(() => {});
-          });
-          mediaHls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) mediaLoader.classList.add('hidden');
-          });
-        } else {
-          mediaVideo.src = url;
-          mediaVideo.onloadeddata = () => {
-            mediaLoader.classList.add('hidden');
-            mediaVideo.play().catch(() => {});
+    function parseM3U(text, playlistInfo) {
+      const lines = text.split('\n');
+      const out = [];
+      let info = null;
+      for (let line of lines) {
+        line = line.trim();
+        if (line.startsWith('#EXTINF:')) {
+          const nameMatch = line.match(/,(.*)$/);
+          const name = nameMatch ? nameMatch[1].trim() : 'Unknown';
+          const logoMatch = line.match(/tvg-logo="([^"]+)"/);
+          const groupMatch = line.match(/group-title="([^"]*)"/);
+          const groupTitle = groupMatch ? groupMatch[1] : '';
+          const categoryKey = detectCategory(groupTitle, name, playlistInfo.defaultCategory);
+          info = {
+            id: 'pl-' + Math.random().toString(36).slice(2, 10),
+            name,
+            logoUrl: logoMatch ? logoMatch[1] : '',
+            logoText: name.split(/[\s\-_]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 4).toUpperCase() || 'TV',
+            categoryKey,
+            category: CATEGORY_META[categoryKey]?.label || groupTitle || playlistInfo.name,
+            badge: 'LIVE',
+            playlistGroup: playlistInfo.name
           };
-          mediaVideo.onerror = () => mediaLoader.classList.add('hidden');
+        } else if (line && !line.startsWith('#') && info) {
+          info.url = line;
+          out.push(info);
+          info = null;
         }
-      } else {
-        mediaFrame.classList.remove('hidden');
-        mediaFrame.onload = () => mediaLoader.classList.add('hidden');
-        mediaFrame.src = url;
-        setTimeout(() => mediaLoader.classList.add('hidden'), 4000);
+      }
+      return out;
+    }
+
+    const dynamicRowsEl = document.getElementById('dynamicRows'); // may be null now, guard
+    const statChannelsEl = document.getElementById('statChannels');
+
+    function updateStats() {
+      if (statChannelsEl) statChannelsEl.textContent = channels.length;
+    }
+
+    // Used only in player panel
+    function createChannelCard(ch, i) {
+      const bgClass = ch.logoUrl ? 'bg-white' : 'bg-[#161b26]';
+      const textClass = ch.logoUrl ? 'text-slate-900' : 'text-white';
+      const imgHtml = ch.logoUrl
+        ? `<img src="${ch.logoUrl}" alt="${ch.name}" class="max-h-16 object-contain drop-shadow-sm transition-transform group-hover:scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+           <span class="hidden text-center font-bold text-xl px-2 ${textClass}">${ch.logoText}</span>`
+        : `<span class="text-center font-bold text-xl px-2 ${textClass}">${ch.logoText}</span>`;
+      const badgeHtml = ch.badge
+        ? `<div class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow z-10">${ch.badge}</div>` : '';
+      return `
+        <div onclick="openPlayer(${i})" class="channel-card cursor-pointer bg-[#161b26] rounded-xl overflow-hidden aspect-square flex flex-col group relative border border-slate-800">
+          ${badgeHtml}
+          <div class="flex-1 p-4 flex items-center justify-center ${bgClass}">${imgHtml}</div>
+          <div class="bg-black/80 p-2 text-center backdrop-blur-sm border-t border-white/5 h-10 flex items-center justify-center">
+            <p class="text-[11px] font-semibold text-slate-300 truncate group-hover:text-white transition-colors">${ch.name}</p>
+          </div>
+        </div>`;
+    }
+
+    // No longer used to render home grid; kept for safety and future use in panel
+    function renderHomeRows() { /* removed channel list from homepage */ updateStats(); }
+
+    async function loadPlaylists() {
+      const loaded = [];
+      for (const p of PLAYLISTS) {
+        try {
+          const res = await fetch(p.url);
+          const text = await res.text();
+          const chans = parseM3U(text, p);
+          loaded.push(...chans);
+        } catch (e) {
+          console.warn('Failed to load playlist', p.name, e);
+        }
+      }
+      if (loaded.length) {
+        const seen = new Set(staticChannels.map(c => c.url));
+        const uniq = loaded.filter(c => c.url && !seen.has(c.url) && seen.add(c.url));
+        channels = [...staticChannels, ...uniq];
+        renderHomeRows();
+        updateStats();
+        buildFilterTabs();
+        renderPanel();
       }
     }
+    loadPlaylists();
 
-    function closeMedia() {
-      mediaPlayer.classList.add('hidden');
-      mediaPlayer.classList.remove('flex');
-      if (mediaHls) { mediaHls.destroy(); mediaHls = null; }
-      mediaVideo.pause(); mediaVideo.removeAttribute('src'); mediaVideo.load();
-      mediaFrame.src = '';
-      document.body.style.overflow = '';
+    let currentView = 'home';
+    function setNav(name) {
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
     }
+    function showView(v) {
+      currentView = v;
+      if (!playerModal.classList.contains('hidden')) closePlayer();
+      document.getElementById('heroSection').classList.toggle('hidden', v !== 'home');
+      document.getElementById('homeMain').classList.toggle('hidden', v !== 'home');
+      setNav(v);
+      window.scrollTo(0, 0);
+    }
+    function openLive() { setNav('live'); openPlayer(0); }
 
-    // ===================== LIVE PLAYER =====================
     const playerModal = document.getElementById('playerModal');
     const video = document.getElementById('videoPlayer');
     const modalChannelTitle = document.getElementById('modalChannelTitle');
@@ -677,136 +583,132 @@
     const errorOverlay = document.getElementById('errorOverlay');
     const errorMessage = document.getElementById('errorMessage');
     const panelGrid = document.getElementById('panelGrid');
-    const btnPlayPause = document.getElementById('btnPlayPause');
-    const btnMute = document.getElementById('btnMute');
-    const btnFullscreen = document.getElementById('btnFullscreen');
+    const filterTabsEl = document.getElementById('filterTabs');
 
-    let hls = null, currentUrl = '', currentIndex = -1;
-    let loadingTimer = null;
+    let hls = null, currentUrl = '', currentIndex = -1, panelFilter = 'all', panelQuery = '';
 
-    function togglePlay() { if (video.paused) video.play(); else video.pause(); }
-    video.addEventListener('play', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-pause text-lg"></i>'; });
-    video.addEventListener('pause', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-play text-lg"></i>'; });
+    function buildFilterTabs() {
+      const catsInUse = new Set(channels.map(c => c.categoryKey).filter(Boolean));
+      const available = CATEGORY_ORDER.filter(k => catsInUse.has(k));
 
-    function toggleMute() {
-      video.muted = !video.muted;
-      btnMute.innerHTML = video.muted
-        ? '<i class="fa-solid fa-volume-xmark text-lg"></i>'
-        : '<i class="fa-solid fa-volume-high text-lg"></i>';
+      filterTabsEl.innerHTML =
+        `<button data-f="all" class="ptab px-4 py-1.5 rounded-full whitespace-nowrap">All</button>` +
+        available.map(k => `<button data-f="${k}" class="ptab px-4 py-1.5 rounded-full whitespace-nowrap">${CATEGORY_META[k]?.label || k}</button>`).join('');
+
+      filterTabsEl.querySelectorAll('.ptab').forEach(b => b.onclick = () => setFilter(b.dataset.f));
     }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        video.requestFullscreen().catch(() => {});
-        btnFullscreen.innerHTML = '<i class="fa-solid fa-compress text-lg"></i>';
-      } else {
-        document.exitFullscreen();
-        btnFullscreen.innerHTML = '<i class="fa-solid fa-expand text-lg"></i>';
-      }
-    }
-    document.addEventListener('fullscreenchange', () => {
-      btnFullscreen.innerHTML = document.fullscreenElement
-        ? '<i class="fa-solid fa-compress text-lg"></i>'
-        : '<i class="fa-solid fa-expand text-lg"></i>';
-    });
 
     function renderPanel() {
-      panelGrid.innerHTML = staticChannels.map((c, i) => `
+      const list = channels.map((c, i) => ({ c, i }))
+        .filter(({ c }) => (panelFilter === 'all' || c.categoryKey === panelFilter) && c.name.toLowerCase().includes(panelQuery));
+
+      if (!list.length) {
+        panelGrid.innerHTML = `<p class="col-span-3 text-center text-slate-500 text-xs py-8">No channels in this category.</p>`;
+        return;
+      }
+
+      panelGrid.innerHTML = list.map(({ c, i }) => `
         <button onclick="playByIndex(${i})" title="${c.name}"
-          class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 transition-transform active:scale-95 ${i === currentIndex ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-80'}">
+          class="relative aspect-square rounded-lg bg-white flex items-center justify-center p-2 border-2 ${i === currentIndex ? 'border-blue-500' : 'border-transparent'} hover:border-blue-400 transition">
+          <span class="absolute top-1 left-1 bg-black/70 text-white text-[10px] font-mono px-1.5 rounded">${i + 1}</span>
           ${c.logoUrl
-            ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-[12px] text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
-            : `<span class="text-slate-900 font-bold text-[12px] text-center break-words leading-tight">${c.logoText}</span>`}
+            ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-sm\\'>${c.logoText}</span>'" />`
+            : `<span class="text-slate-900 font-bold text-sm">${c.logoText}</span>`}
         </button>`).join('');
     }
 
+    function setFilter(f) {
+      panelFilter = f;
+      filterTabsEl.querySelectorAll('.ptab').forEach(b => {
+        const on = b.dataset.f === f;
+        b.className = 'ptab px-4 py-1.5 rounded-full whitespace-nowrap ' + (on ? 'bg-blue-700 text-white' : 'text-slate-300 hover:text-white');
+      });
+      renderPanel();
+    }
+    document.getElementById('panelSearch').oninput = e => { panelQuery = e.target.value.toLowerCase(); renderPanel(); };
+
     function playByIndex(i) {
-      const c = staticChannels[i];
-      if (!c) return;
+      const c = channels[i];
       currentIndex = i;
       currentUrl = c.url;
       modalChannelTitle.textContent = c.name;
+      document.getElementById('onNowLogo').src = c.logoUrl || '';
       renderPanel();
       initStream(c.url);
     }
 
-    function openPlayer(i) {
+    function openPlayer(i, initialFilter) {
       playerModal.classList.remove('hidden');
       setTimeout(() => playerModal.classList.remove('opacity-0'), 10);
       document.body.style.overflow = 'hidden';
+      buildFilterTabs();
+      setFilter(initialFilter || 'all');
+      playByIndex(i);
+    }
 
-      video.preload = 'auto';
-      video.muted = true;
-      try { video.load(); } catch (e) {}
-
-      renderPanel();
-      playByIndex(i || 0);
-      window.__androidGuard?.pushGuard();
+    function openCategory(catKey) {
+      const idx = channels.findIndex(c => c.categoryKey === catKey);
+      if (idx === -1) { openPlayer(0); return; }
+      setNav('live');
+      openPlayer(idx, catKey);
     }
 
     function closePlayer() {
       playerModal.classList.add('opacity-0');
       setTimeout(() => {
         playerModal.classList.add('hidden');
-        document.body.style.overflow = '';
+        document.body.style.overflow = 'auto';
+        setNav(currentView);
         if (hls) { hls.destroy(); hls = null; }
-        video.pause();
-        video.removeAttribute('src');
-        try { video.load(); } catch (e) {}
-        if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
-      }, 200);
+        video.pause(); video.removeAttribute('src'); video.load();
+      }, 300);
     }
 
     function initStream(url) {
-      if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
       loadingOverlay.classList.remove('hidden');
       errorOverlay.classList.add('hidden');
       if (hls) { hls.destroy(); hls = null; }
 
-      const onPlaying = () => {
-        if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
-        loadingOverlay.classList.add('hidden');
-        video.removeEventListener('playing', onPlaying);
-      };
-      video.addEventListener('playing', onPlaying);
-
-      loadingTimer = setTimeout(() => {
-        loadingOverlay.classList.add('hidden');
-        showError('Stream is taking too long. Tap Retry.');
-      }, 12000);
-
       if (Hls.isSupported()) {
         hls = new Hls({
-          enableWorker: true, lowLatencyMode: false, startLevel: 0,
-          capLevelToPlayerSize: true, abrEwmaDefaultEstimate: 300000,
-          maxBufferLength: 8, maxMaxBufferLength: 20,
-          manifestLoadingTimeOut: 6000, manifestLoadingMaxRetry: 1,
-          levelLoadingTimeOut: 6000, levelLoadingMaxRetry: 1,
-          fragLoadingTimeOut: 10000, fragLoadingMaxRetry: 2,
-          liveSyncDurationCount: 2, liveMaxLatencyDurationCount: 5,
-          autoStartLoad: true, startFragPrefetch: true
+          enableWorker: true, lowLatencyMode: true,
+          manifestLoadingTimeOut: 15000, manifestLoadingMaxRetry: 3,
+          levelLoadingTimeOut: 15000, levelLoadingMaxRetry: 3,
+          fragLoadingTimeOut: 20000, fragLoadingMaxRetry: 5,
+          xhrSetup: xhr => { xhr.withCredentials = false; }
         });
         hls.loadSource(url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, (e, data) => {
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          loadingOverlay.classList.add('hidden');
+          video.play().catch(e => console.log('Autoplay blocked:', e));
+        });
+
+        hls.on(Hls.Events.ERROR, (event, data) => {
           if (!data.fatal) return;
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            if (!hls.retried) { hls.retried = true; setTimeout(() => hls.startLoad(), 1000); }
-            else showError('Network error — stream unreachable.');
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            hls.recoverMediaError();
-          } else showError('Playback failed.');
+          switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+              if (!hls.retryAttempted) { hls.retryAttempted = true; setTimeout(() => hls.startLoad(), 2000); }
+              else showError('Network/CORS Error: The stream server is unreachable, blocked, or the token expired.');
+              break;
+            case Hls.ErrorTypes.MEDIA_ERROR:
+              hls.recoverMediaError();
+              break;
+            default:
+              showError('Playback failed due to an unknown stream error.');
+          }
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = url;
-        video.onloadedmetadata = () => video.play().catch(() => {});
-        video.onerror = () => showError('Native playback failed.');
-      } else showError('HLS not supported.');
+        video.onloadedmetadata = () => { loadingOverlay.classList.add('hidden'); video.play().catch(() => {}); };
+        video.onerror = () => showError('Native playback failed to load the stream.');
+      } else {
+        showError('Your browser does not support HLS playback.');
+      }
     }
 
     function showError(msg) {
-      if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
       loadingOverlay.classList.add('hidden');
       errorOverlay.classList.remove('hidden');
       errorMessage.textContent = msg;
@@ -814,19 +716,12 @@
     function retryStream() { if (currentUrl) initStream(currentUrl); }
 
     document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape') return;
-      if (!mediaPlayer.classList.contains('hidden')) closeMedia();
-      else if (!document.getElementById('detailOverlay').classList.contains('hidden')) closeDetail();
-      else if (!playerModal.classList.contains('hidden')) closePlayer();
+      if (e.key === 'Escape' && !playerModal.classList.contains('hidden')) closePlayer();
     });
 
-    function showView(v) {
-      document.querySelectorAll('.bnav-item[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === v));
-      document.getElementById('homeMain')?.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ===================== INIT =====================
-    renderHomeRows();
+    buildFilterTabs();
+    setFilter('all');
+    updateStats();
   </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
