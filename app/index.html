@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-  <title>Stream TV Nepal</title>
+  <title>Stream TV Nepal — Live TV, Movies & Series</title>
 
   <meta name="theme-color" content="#0b0f19" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -12,7 +12,6 @@
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Preconnect for speed -->
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -49,7 +48,6 @@
     input, textarea { user-select: text; -webkit-user-select: text; }
     img { -webkit-user-drag: none; }
 
-    /* App shell: body fixed, main is the scroll container (kills pull-to-refresh) */
     #appShell {
       position: fixed;
       inset: 0;
@@ -69,11 +67,16 @@
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
     }
 
-    .channel-card:active, .row-card:active, .cat-btn:active { transform: scale(0.95); transition: transform .08s ease; }
-    .row-card { transition: transform .15s ease; will-change: transform; }
-    
-    .cat-btn { transition: transform .12s ease, border-color .12s ease, background .12s ease; }
-    .cat-btn:hover { border-color: rgba(37,99,235,.6); }
+    .stream-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stream-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .stream-card:active {
+      transform: scale(0.96);
+    }
 
     .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
     .hscroll > * { scroll-snap-align: start; }
@@ -86,18 +89,78 @@
     .bnav-item i { transition: transform .15s ease; }
 
     .stat-number { font-variant-numeric: tabular-nums; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot { animation: livePulse 1.5s ease-in-out infinite; }
+
+    .poster-card {
+      flex-shrink: 0;
+      width: 128px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #161b26;
+      border: 1px solid #1e293b;
+      text-align: left;
+    }
+    .poster-card .poster-wrap {
+      aspect-ratio: 2/3;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .poster-card .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .live-tile {
+      flex-shrink: 0;
+      width: 112px;
+    }
+    .live-tile .logo-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+    }
+    .live-tile .logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
   </style>
 </head>
 <body class="h-full antialiased selection:bg-brand-500 selection:text-white">
 
   <div id="appShell">
-    <header class="app-header sticky top-0 z-40 bg-[#0b0f19] border-b border-slate-800">
+    <!-- HEADER -->
+    <header class="app-header sticky top-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md border-b border-slate-800/60">
       <div class="flex items-center justify-between h-14 px-4">
         <div class="flex items-center font-black text-xl tracking-tight">
           <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
         </div>
         <div class="flex items-center gap-1">
-          <button onclick="toggleSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+          <button onclick="toggleSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 transition-colors">
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
         </div>
@@ -115,156 +178,81 @@
       </div>
     </header>
 
+    <!-- MAIN CONTENT -->
     <main id="homeMain" class="page relative z-10">
 
       <!-- HERO -->
-      <section id="heroSection" class="relative mx-3 mt-3 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
+      <section id="heroSection" class="relative mx-3 mt-3 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800/80">
         <div class="absolute inset-0">
           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBxnUkh7jJ8aUJjuMHL4Uo-tBVsvSC-Bv3rxH8nB_qF9hyEmEG8CItsNAJ&s=10"
-            class="w-full h-full object-cover object-center opacity-30" alt="" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/80 to-[#0b0f19]/30"></div>
+            class="w-full h-full object-cover object-center opacity-25" alt="" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/85 to-[#0b0f19]/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f19]/90 via-transparent to-transparent"></div>
         </div>
-        <div class="relative p-5 pt-14 pb-6">
+        <div class="relative p-5 pt-10 pb-6">
           <div class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-3">
             <i class="fa-solid fa-bolt text-[8px]"></i> ALL-IN-ONE STREAMING
           </div>
           <h1 class="text-2xl font-black text-white leading-tight mb-1">
-            Your Screen, Your Stream
+            Your Screen,<br>
+            <span class="gradient-text">Your Stream</span>
           </h1>
-          <p class="text-sm text-slate-300 max-w-xs">Live TV, movies & series — one app, zero clutter. Pick a category below to start watching.</p>
+          <p class="text-sm text-slate-300 max-w-xs mb-4">Live TV, movies & series — one app, zero clutter.</p>
+          <div class="flex items-center gap-3">
+            <button onclick="openPlayer(0)" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-play text-[10px]"></i> Watch Live
+            </button>
+            <a href="movies.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors flex items-center gap-2 border border-white/10">
+              <i class="fa-solid fa-compass text-[10px]"></i> Browse Movies
+            </a>
+          </div>
         </div>
       </section>
 
-      <!-- QUICK STATS -->
-      <section class="grid grid-cols-4 gap-2 px-3 mt-4">
-        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
-          <div class="stat-number text-lg font-black text-blue-400" id="statChannels">—</div>
-          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Channels</p>
-        </div>
-        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
-          <div class="stat-number text-lg font-black text-amber-400">HD</div>
-          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Quality</p>
-        </div>
-        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
-          <div class="stat-number text-lg font-black text-green-400">0</div>
-          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Ads</p>
-        </div>
-        <div class="bg-[#111827] border border-slate-800 rounded-xl py-3 text-center">
-          <div class="stat-number text-lg font-black text-purple-400">24/7</div>
-          <p class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">Live</p>
-        </div>
-      </section>
-
-      <!-- WHAT WE OFFER (Features Overview, non-clickable) -->
+      <!-- MOVIES (4 only) -->
       <section class="px-3 mt-6">
-        <div class="text-center mb-4">
-          <h3 class="text-base font-bold text-white">What We Offer</h3>
-          <p class="text-xs text-slate-400 mt-1">Everything you need to stream without the hassle.</p>
-        </div>
-        <div class="grid grid-cols-1 gap-3">
-          <!-- Live TV feature -->
-          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-tv text-blue-400 text-lg"></i>
-            </div>
-            <div class="flex-1">
-              <h4 class="text-white font-bold text-sm mb-0.5">Live TV Channels</h4>
-              <p class="text-slate-400 text-xs leading-relaxed">Nepali, news, sports, music and entertainment channels streaming 24/7.</p>
-            </div>
-          </div>
-          <!-- Movies feature -->
-          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-film text-pink-400 text-lg"></i>
-            </div>
-            <div class="flex-1">
-              <h4 class="text-white font-bold text-sm mb-0.5">Movies</h4>
-              <p class="text-slate-400 text-xs leading-relaxed">A growing collection of movies across genres, curated and ready to watch.</p>
-            </div>
-          </div>
-          <!-- Series feature -->
-          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-layer-group text-purple-400 text-lg"></i>
-            </div>
-            <div class="flex-1">
-              <h4 class="text-white font-bold text-sm mb-0.5">Series & Shows</h4>
-              <p class="text-slate-400 text-xs leading-relaxed">Catch up on popular series and shows, organized for easy binging.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- LIVE TV CATEGORIES -->
-      <section id="category-section" class="px-3 mt-6 scroll-mt-16">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span class="w-1 h-4 bg-blue-500 rounded-full"></span> Live TV Categories
+            <span class="w-1 h-4 bg-pink-500 rounded-full"></span> Movies
           </h3>
-          <button onclick="openCategory('all')" class="text-xs text-blue-400 font-semibold">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></button>
+          <a href="movies.html" class="text-xs text-pink-400 font-semibold hover:text-pink-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></a>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openCategory('all')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left relative overflow-hidden">
-            <div class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-border-all text-white text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-white">All Channels</span>
-          </button>
-          <button onclick="openCategory('nepali')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-mountain-sun text-red-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Nepali</span>
-          </button>
-          <button onclick="openCategory('news')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-sky-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-newspaper text-sky-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">News</span>
-          </button>
-          <button onclick="openCategory('sports')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-futbol text-green-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Sports</span>
-          </button>
-          <button onclick="openCategory('entertainment')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-masks-theater text-amber-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Entertainment</span>
-          </button>
-          <button onclick="openCategory('music')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-music text-purple-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Music</span>
-          </button>
-          <button onclick="openCategory('movies')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-pink-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-film text-pink-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Movies</span>
-          </button>
-          <button onclick="openCategory('kids')" class="cat-btn bg-[#111827] border border-slate-800 rounded-xl p-3 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-child text-cyan-400 text-sm"></i>
-            </div>
-            <span class="text-xs font-semibold text-slate-200">Kids</span>
-          </button>
-        </div>
+        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="movieRow"></div>
       </section>
 
-      <div class="h-6"></div>
+      <!-- SERIES (4 only) -->
+      <section class="px-3 mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1 h-4 bg-purple-500 rounded-full"></span> Series
+          </h3>
+          <a href="series.html" class="text-xs text-purple-400 font-semibold hover:text-purple-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></a>
+        </div>
+        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="seriesRow"></div>
+      </section>
+
+      <!-- LIVE TV (4 only) -->
+      <section class="px-3 mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1 h-4 bg-red-500 rounded-full"></span> Live TV
+          </h3>
+          <button onclick="openPlayer(0)" class="text-xs text-red-400 font-semibold hover:text-red-300 transition-colors">See all <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></button>
+        </div>
+        <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="liveRow"></div>
+      </section>
+
+      <div class="h-8"></div>
     </main>
 
-    <nav class="bottom-nav bg-[#0b0f19] border-t border-slate-800 flex-shrink-0">
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav bg-[#0b0f19]/95 backdrop-blur-md border-t border-slate-800/60 flex-shrink-0">
       <div class="flex items-center justify-around h-16 max-w-lg mx-auto">
         <button onclick="showView('home')" data-nav="home" class="bnav-item active flex flex-col items-center justify-center gap-0.5 px-4 py-1">
           <i class="fa-solid fa-house text-lg"></i>
           <span class="text-[10px] font-semibold">Home</span>
         </button>
-        <button onclick="openCategory('nepali')" data-nav="live" class="bnav-item flex flex-col items-center justify-center gap-0.5 px-4 py-1">
+        <button onclick="openPlayer(0)" data-nav="live" class="bnav-item flex flex-col items-center justify-center gap-0.5 px-4 py-1">
           <i class="fa-solid fa-tv text-lg"></i>
           <span class="text-[10px] font-semibold">Live</span>
         </button>
@@ -280,34 +268,31 @@
     </nav>
   </div>
 
+  <!-- LIVE PLAYER MODAL -->
   <div id="playerModal" class="fixed inset-0 z-50 bg-[#0b0f19] hidden opacity-0 flex flex-col">
-
     <div class="relative bg-black w-full shrink-0 flex flex-col" style="padding-top: env(safe-area-inset-top);">
-
       <div class="w-full flex items-center gap-3 px-3 py-2 bg-black z-20">
-        <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0">
+        <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0 transition-colors">
           <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
         <div class="min-w-0 flex-1">
           <h2 id="modalChannelTitle" class="text-white font-bold text-sm truncate">Channel Name</h2>
           <p class="text-[10px] text-red-500 font-bold flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> LIVE
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span> LIVE
           </p>
         </div>
       </div>
 
       <div class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
         <video id="videoPlayer" class="w-full h-full object-contain" playsinline webkit-playsinline muted></video>
-
         <div id="loadingOverlay" class="absolute inset-0 flex items-center justify-center bg-black/40 z-10 pointer-events-none">
           <div class="w-10 h-10 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
         </div>
-
         <div id="errorOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0f19]/95 hidden text-center p-6 z-10">
           <i class="fa-solid fa-triangle-exclamation text-red-500 text-3xl mb-2"></i>
           <h3 class="text-white font-bold text-base mb-1">Stream Unavailable</h3>
           <p id="errorMessage" class="text-slate-400 text-xs max-w-xs mb-3"></p>
-          <button onclick="retryStream()" class="bg-brand-500 text-white px-5 py-2 rounded-full text-sm font-semibold">
+          <button onclick="retryStream()" class="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors">
             <i class="fa-solid fa-rotate-right mr-1"></i> Retry
           </button>
         </div>
@@ -315,15 +300,15 @@
 
       <div class="flex items-center justify-between px-4 py-2 bg-[#161b26] border-b border-slate-800 z-20">
         <div class="flex items-center gap-4">
-          <button onclick="togglePlay()" id="btnPlayPause" class="text-white hover:text-blue-400 transition">
+          <button onclick="togglePlay()" id="btnPlayPause" class="text-white hover:text-blue-400 transition-colors">
             <i class="fa-solid fa-pause text-lg"></i>
           </button>
-          <button onclick="toggleMute()" id="btnMute" class="text-white hover:text-blue-400 transition">
+          <button onclick="toggleMute()" id="btnMute" class="text-white hover:text-blue-400 transition-colors">
             <i class="fa-solid fa-volume-xmark text-lg"></i>
           </button>
         </div>
         <div>
-          <button onclick="toggleFullscreen()" id="btnFullscreen" class="text-white hover:text-blue-400 transition">
+          <button onclick="toggleFullscreen()" id="btnFullscreen" class="text-white hover:text-blue-400 transition-colors">
             <i class="fa-solid fa-expand text-lg"></i>
           </button>
         </div>
@@ -336,12 +321,50 @@
           <button data-f="all" class="ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-blue-600 text-white shadow-lg shadow-blue-500/30">All</button>
         </div>
       </div>
-
       <div class="flex-1 overflow-y-auto no-sb p-3">
         <div id="panelGrid" class="grid grid-cols-4 gap-3"></div>
       </div>
     </div>
+  </div>
 
+  <!-- MOVIE / SERIES DETAIL + PLAYER OVERLAY -->
+  <div id="detailOverlay" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4" onclick="if(event.target===this)closeDetail()">
+    <div class="w-full max-w-md bg-[#161b26] border border-slate-700 rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="dPoster" class="h-72 bg-slate-800 bg-cover bg-center relative">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#161b26] via-transparent to-transparent"></div>
+      </div>
+      <div class="p-5 -mt-16 relative">
+        <h2 id="dTitle" class="text-xl font-extrabold text-white mb-2"></h2>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-3">
+          <span id="dRating" class="text-yellow-400 font-bold"></span><span>•</span>
+          <span id="dGenre"></span>
+        </div>
+        <p id="dDesc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+        <button id="dPlay" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-full text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-brand-500/30">
+          <i class="fa-solid fa-play"></i> Play Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIA PLAYER (movies/series) -->
+  <div id="mediaPlayer" class="fixed inset-0 z-[70] bg-black hidden flex-col">
+    <div class="flex items-center gap-3 px-4 py-3 bg-black/90 z-20 shrink-0" style="padding-top: calc(env(safe-area-inset-top) + 8px);">
+      <button onclick="closeMedia()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white shrink-0">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <p id="mediaTitle" class="text-white font-bold text-sm truncate flex-1"></p>
+    </div>
+    <div class="flex-1 relative bg-black">
+      <iframe id="mediaFrame" class="w-full h-full border-0 hidden" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <video id="mediaVideo" class="w-full h-full object-contain hidden" playsinline webkit-playsinline controls></video>
+      <div id="mediaLoader" class="absolute inset-0 flex items-center justify-center bg-black/80 hidden">
+        <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-brand-500 animate-spin"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -353,6 +376,8 @@
       };
       window.addEventListener('popstate', () => {
         pushed = false;
+        if (!document.getElementById('mediaPlayer').classList.contains('hidden')) { closeMedia(); return; }
+        if (!document.getElementById('detailOverlay').classList.contains('hidden')) { closeDetail(); return; }
         const pm = document.getElementById('playerModal');
         if (pm && !pm.classList.contains('hidden') && getComputedStyle(pm).opacity !== '0') {
           if (typeof closePlayer === 'function') closePlayer();
@@ -367,9 +392,8 @@
       if (!bar.classList.contains('hidden')) document.getElementById('searchInput').focus();
     }
 
-    // ===================== STATIC CHANNELS =====================
+    // ===================== LIVE CHANNELS =====================
     const staticChannels = [
-      // ============ NEWS ============
       { id: "aaj-tak-hd", name: "Aaj Tak HD", categoryKey: "news", logoText: "AT", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Aaj_Tak_Logo.svg/512px-Aaj_Tak_Logo.svg.png",
         url: "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8" },
@@ -394,13 +418,9 @@
       { id: "dd-news", name: "DD News", categoryKey: "news", logoText: "DDN", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/DD_News_logo.svg/512px-DD_News_logo.svg.png",
         url: "https://ddnews-live.akamaized.net/hls/live/2024683/ddnews/index.m3u8" },
-
-      // ============ SPORTS ============
       { id: "dd-sports-hd", name: "DD Sports HD", categoryKey: "sports", logoText: "DDS", badge: "HD",
         logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIp1mbSgFtwwA0HxPug2c-yCdWIoygfy822UaKHcsIxw&s",
         url: "https://mumbai-edge.smartplaytv.in/DDSportsHD/tracks-v1a1/mono.m3u8" },
-
-      // ============ MUSIC ============
       { id: "9xm", name: "9XM", categoryKey: "music", logoText: "9XM", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/9XM_logo.svg/512px-9XM_logo.svg.png",
         url: "https://9xjio.wiseplayout.com/9XM/master.m3u8" },
@@ -416,8 +436,6 @@
       { id: "mastiii", name: "Mastiii", categoryKey: "music", logoText: "M3", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mastiii_logo.svg/512px-Mastiii_logo.svg.png",
         url: "https://d1l4jgwfvc1j3f.cloudfront.net/Mastiii/index.m3u8" },
-
-      // ============ ENTERTAINMENT ============
       { id: "star-plus", name: "Star Plus", categoryKey: "entertainment", logoText: "SP", badge: "HD",
         logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTn2-m9-_smm4H59l5-7HpMb0i80SFTJ8LQTF8IgoaFPw&s=10",
         url: "https://d1rc86nwwc9fag.cloudfront.net/260723/starplusuk_2500/chunklist.m3u8" },
@@ -457,8 +475,6 @@
       { id: "zoom", name: "Zoom", categoryKey: "entertainment", logoText: "ZOOM", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Zoom_TV_logo.svg/512px-Zoom_TV_logo.svg.png",
         url: "https://d1l4jgwfvc1j3f.cloudfront.net/Zoom/index.m3u8" },
-
-      // ============ MOVIES ============
       { id: "b4umovies", name: "B4U Movies", categoryKey: "movies", logoText: "B4U", badge: "HD",
         logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEnzxdP8-VmS1m5nxukY7H-EI3TiuHbD7D7I-CZQYGkg&s",
         url: "https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8" },
@@ -479,137 +495,189 @@
         url: "https://d1l4jgwfvc1j3f.cloudfront.net/ColorsCineplex/index.m3u8" }
     ];
 
-    // ===================== PLAYLISTS =====================
-    const PLAYLISTS = [
-      { name: "India (Hindi & more)", url: "https://iptv-org.github.io/iptv/countries/in.m3u", defaultCategory: "entertainment" },
-      { name: "Nepal", url: "https://iptv-org.github.io/iptv/countries/np.m3u", defaultCategory: "nepali" }
+    // ===================== HOME DATA: 4 LIVE =====================
+    const homeLive = [
+      staticChannels.find(c => c.id === "aaj-tak-hd"),
+      staticChannels.find(c => c.id === "dd-sports-hd"),
+      staticChannels.find(c => c.id === "9xm"),
+      staticChannels.find(c => c.id === "star-plus")
     ];
 
-    const CATEGORY_META = {
-      "nepali":        { label: "Nepali",          color: "bg-red-500"     },
-      "news":          { label: "News",            color: "bg-sky-500"     },
-      "sports":        { label: "Sports",          color: "bg-green-500"   },
-      "music":         { label: "Music",           color: "bg-purple-500"  },
-      "entertainment": { label: "Entertainment",   color: "bg-amber-500"   },
-      "movies":        { label: "Movies",          color: "bg-pink-500"    },
-      "kids":          { label: "Kids",            color: "bg-cyan-500"    }
-    };
-    const CATEGORY_ORDER = ["nepali", "news", "sports", "music", "entertainment", "movies", "kids"];
+    // ===================== HOME DATA: 4 MOVIES =====================
+    const homeMovies = [
+      { title: "Jerry on Top", genre: "Comedy / Drama", rating: "7.2",
+        poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f5/Jerry_on_Top.jpg/250px-Jerry_on_Top.jpg",
+        desc: "A young man navigates love, friendship, and family expectations in this heartwarming Nepali comedy-drama.",
+        url: "https://ia601808.us.archive.org/8/items/jerry-on-top-full-movie-anmol-k.-c-jassita-gurung-aanchal-sharma-new-nepali-movie/Jerry%20on%20Top%20%E0%A4%9C%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%85%E0%A4%A8%20%E0%A4%9F%E0%A4%AA%20Full%20Movie%20Anmol%20K.C%20Jassita%20Gurung%20Aanchal%20Sharma-%20New%20Nepali%20Movie.ia.mp4" },
+      { title: "Behuli from Meghauli", genre: "Drama / Family", rating: "7.5",
+        poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRILmM0oYLE7gDiBCRf5N1fp47KAUW0JBdr_JZQeDkZ9A&s=10",
+        desc: "A touching Nepali family drama exploring tradition, love, and the journey of a bride from Meghauli.",
+        url: "https://ia801600.us.archive.org/29/items/behuli-from-meghauli-new-nepali-full-movie-4-k-swastima-khadka-nischal-basnet-simran-rakshya/BEHULI%20from%20MEGHAULI%20New%20Nepali%20Full%20Movie%204K%20Swastima%20Khadka%20Nischal%20Basnet%20Simran%20Rakshya.ia.mp4" },
+      { title: "Raid 2", genre: "Thriller", rating: "6.2",
+        poster: "https://m.media-amazon.com/images/M/MV5BOTI4YWMzOGYtODkzYS00NTEyLWFmMzYtMzJkOGZmOWZlNThhXkEyXkFqcGc@._V1_.jpg",
+        desc: "IPS officer Patnaik investigates Dada Bhai, a respected local figure in Bhoj.",
+        url: "https://streamimdb.ru/embed/movie/tt13451410" },
+      { title: "Shelter", genre: "Thriller", rating: "6.2",
+        poster: "https://m.media-amazon.com/images/M/MV5BMzI2ODY3MzQtYzllNy00YWM1LWExZTgtOGIwNjk2MmE2MmY2XkEyXkFqcGc@._V1_.jpg",
+        desc: "A former assassin defends a stranded girl against execution squads.",
+        url: "https://streamimdb.ru/embed/movie/tt32357218" }
+    ];
 
-    let channels = [...staticChannels];
+    // ===================== HOME DATA: 4 SERIES =====================
+    const homeSeries = [
+      { title: "Panchayat S1-4", genre: "Comedy / Drama", rating: "9.0",
+        poster: "https://m.media-amazon.com/images/M/MV5BNjMwYWMxNjYtY2I2NC00OWE0LTg4MmQtMmI5ZGI2NzU4ODhiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+        desc: "An engineering grad becomes secretary of a Panchayat in rural UP.",
+        url: "https://streamimdb.ru/embed/tv/tt12004706" },
+      { title: "Gullak S1-5", genre: "Family / Comedy", rating: "9.1",
+        poster: "https://i.pinimg.com/736x/26/33/50/263350b944e1b0c5151cc9cb95b10b47.jpg",
+        desc: "Relatable tales of the Mishra family in the heart of India.",
+        url: "https://streamimdb.ru/embed/tv/tt10530900" },
+      { title: "The Boys S1-5", genre: "Satire", rating: "8.5",
+        poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMhlx0wpKRG9fPPwRh9rXEV2Bw71HNMJHi5q3Q5q3iOxj09T1AxeWRwcg&s=10",
+        desc: "Vigilantes take down corrupt superheroes who abuse their powers.",
+        url: "https://streamimdb.ru/embed/tv/tt1190634" },
+      { title: "Farzi", genre: "Thriller", rating: "8.4",
+        poster: "https://m.media-amazon.com/images/M/MV5BNDY2OWMxNzgtZGQ4Ny00ODI3LTk3MTAtYjM4N2U4ZGI3ZGY1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+        desc: "A gritty story set in the underbelly of modern entertainment.",
+        url: "https://streamimdb.ru/embed/tv/tt15477488" }
+    ];
 
-    // ===================== M3U PARSER =====================
-    function detectCategory(groupTitle, name, defaultCategory) {
-      const g = (groupTitle || '').toLowerCase();
-      const n = (name || '').toLowerCase();
+    // ===================== RENDER HOME ROWS =====================
+    function renderHomeRows() {
+      // MOVIES
+      document.getElementById('movieRow').innerHTML = homeMovies.map((m, i) => `
+        <button onclick="openDetail('movie', ${i})" class="poster-card stream-card group">
+          <div class="poster-wrap">
+            ${m.poster
+              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
+              : `<i class="fa-solid fa-film text-3xl text-slate-600"></i>`}
+          </div>
+          <div class="p-1.5">
+            <p class="text-[11px] font-semibold text-slate-200 truncate">${m.title}</p>
+            <p class="text-[10px] text-slate-500 truncate">★ ${m.rating} • ${m.genre}</p>
+          </div>
+        </button>
+      `).join('');
 
-      if (/nepal/.test(g)) return 'nepali';
+      // SERIES
+      document.getElementById('seriesRow').innerHTML = homeSeries.map((m, i) => `
+        <button onclick="openDetail('series', ${i})" class="poster-card stream-card group">
+          <div class="poster-wrap">
+            ${m.poster
+              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
+              : `<i class="fa-solid fa-layer-group text-3xl text-slate-600"></i>`}
+          </div>
+          <div class="p-1.5">
+            <p class="text-[11px] font-semibold text-slate-200 truncate">${m.title}</p>
+            <p class="text-[10px] text-slate-500 truncate">★ ${m.rating} • ${m.genre}</p>
+          </div>
+        </button>
+      `).join('');
 
-      if (/sport|cricket|football|soccer|nba|tennis|f1|motogp/.test(g) || /\bsports?\b|\bcricket\b/.test(n)) return 'sports';
-      if (/music|song|mtv|vh1/.test(g) || /\bmusic\b|\bmtv\b/.test(n)) return 'music';
-      if (/kid|child|cartoon|toon|junior/.test(g) || /\bkids?\b|cartoon|\btoon\b/.test(n)) return 'kids';
-      if (/movie|cinema|film|bollywood|hollywood/.test(g) || /\bmovies?\b|\bcinema\b|\bfilms?\b/.test(n)) return 'movies';
-      if (/news/.test(g) || /\bnews\b/.test(n)) return 'news';
-      if (/entertainment|serial|drama|comedy|reality|show/.test(g)) return 'entertainment';
-
-      return defaultCategory || 'entertainment';
+      // LIVE
+      document.getElementById('liveRow').innerHTML = homeLive.filter(Boolean).map((c) => {
+        const realIdx = staticChannels.findIndex(x => x.id === c.id);
+        return `
+          <button onclick="openPlayer(${realIdx})" class="live-tile stream-card group">
+            <div class="logo-wrap group-hover:border-red-500/50 transition-colors">
+              ${c.logoUrl
+                ? `<img src="${c.logoUrl}" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-sm text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
+                : `<span class="text-slate-900 font-bold text-sm">${c.logoText}</span>`}
+              <span class="absolute top-1 right-1 bg-red-600 text-white text-[8px] font-bold px-1 py-0.5 rounded">LIVE</span>
+            </div>
+            <span class="text-[10px] text-slate-300 font-semibold truncate block w-full text-center mt-1.5">${c.name}</span>
+          </button>`;
+      }).join('');
     }
 
-    function parseM3U(text, playlistInfo) {
-      const lines = text.split('\n');
-      const out = [];
-      let info = null;
-      for (let line of lines) {
-        line = line.trim();
-        if (line.startsWith('#EXTINF:')) {
-          const nameMatch = line.match(/,(.*)$/);
-          const name = nameMatch ? nameMatch[1].trim() : 'Unknown';
-          const logoMatch = line.match(/tvg-logo="([^"]+)"/);
-          const groupMatch = line.match(/group-title="([^"]*)"/);
-          const groupTitle = groupMatch ? groupMatch[1] : '';
-          const categoryKey = detectCategory(groupTitle, name, playlistInfo.defaultCategory);
-          info = {
-            name,
-            logoUrl: logoMatch ? logoMatch[1] : '',
-            logoText: name.split(/[\s\-_]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 4).toUpperCase() || 'TV',
-            categoryKey,
-            playlistGroup: playlistInfo.name,
-            badge: 'LIVE'
+    // ===================== DETAIL SHEET =====================
+    function openDetail(kind, i) {
+      const item = kind === 'movie' ? homeMovies[i] : homeSeries[i];
+      if (!item) return;
+      document.getElementById('dPoster').style.backgroundImage = item.poster ? `url('${item.poster}')` : '';
+      document.getElementById('dTitle').textContent = item.title;
+      document.getElementById('dRating').textContent = '★ ' + item.rating;
+      document.getElementById('dGenre').textContent = item.genre;
+      document.getElementById('dDesc').textContent = item.desc || '';
+      document.getElementById('dPlay').onclick = () => { closeDetail(); playMedia(item); };
+      const ov = document.getElementById('detailOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      window.__androidGuard?.pushGuard();
+    }
+    function closeDetail() {
+      const ov = document.getElementById('detailOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // ===================== MEDIA PLAYER (movie/series) =====================
+    const mediaPlayer = document.getElementById('mediaPlayer');
+    const mediaFrame  = document.getElementById('mediaFrame');
+    const mediaVideo  = document.getElementById('mediaVideo');
+    const mediaLoader = document.getElementById('mediaLoader');
+    let mediaHls = null;
+
+    function playMedia(item) {
+      const url = item.url || '';
+      mediaPlayer.classList.remove('hidden');
+      mediaPlayer.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('mediaTitle').textContent = item.title;
+      window.__androidGuard?.pushGuard();
+
+      mediaFrame.classList.add('hidden');
+      mediaVideo.classList.add('hidden');
+      mediaLoader.classList.remove('hidden');
+      mediaFrame.src = '';
+      if (mediaHls) { mediaHls.destroy(); mediaHls = null; }
+      mediaVideo.pause(); mediaVideo.removeAttribute('src'); mediaVideo.load();
+
+      const isHls = /\.m3u8(\?|$)/.test(url);
+      const isMp4 = /\.(mp4|webm|ogg|mov)(\?|$)/.test(url);
+
+      if (isHls || isMp4) {
+        mediaVideo.classList.remove('hidden');
+        if (isHls && window.Hls && Hls.isSupported()) {
+          mediaHls = new Hls({ enableWorker: true, lowLatencyMode: false });
+          mediaHls.loadSource(url);
+          mediaHls.attachMedia(mediaVideo);
+          mediaHls.on(Hls.Events.MANIFEST_PARSED, () => {
+            mediaLoader.classList.add('hidden');
+            mediaVideo.play().catch(() => {});
+          });
+          mediaHls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) mediaLoader.classList.add('hidden');
+          });
+        } else {
+          mediaVideo.src = url;
+          mediaVideo.onloadeddata = () => {
+            mediaLoader.classList.add('hidden');
+            mediaVideo.play().catch(() => {});
           };
-        } else if (line && !line.startsWith('#') && info) {
-          info.url = line;
-          out.push(info);
-          info = null;
+          mediaVideo.onerror = () => mediaLoader.classList.add('hidden');
         }
-      }
-      return out;
-    }
-
-    // ===================== HOME: STATS UPDATE =====================
-    const statChannelsEl = document.getElementById('statChannels');
-    function updateStats() {
-      if (statChannelsEl) statChannelsEl.textContent = channels.length;
-    }
-    updateStats();
-
-    // ===================== LOAD PLAYLISTS (with cache) =====================
-    async function loadPlaylists() {
-      const CACHE_KEY = 'stn_playlists_v1';
-      const CACHE_TTL = 1000 * 60 * 60 * 6; // 6 hours
-
-      // Try cache first — instant
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const { ts, data } = JSON.parse(cached);
-          if (Date.now() - ts < CACHE_TTL && Array.isArray(data) && data.length) {
-            const seen = new Set(staticChannels.map(c => c.url));
-            const uniq = data.filter(c => c.url && !seen.has(c.url) && seen.add(c.url));
-            channels = [...staticChannels, ...uniq];
-            updateStats();
-            buildFilterTabs();
-            renderPanel();
-            return;
-          }
-        }
-      } catch (e) { /* ignore cache errors */ }
-
-      // Otherwise fetch
-      const loaded = [];
-      for (const p of PLAYLISTS) {
-        try {
-          const res = await fetch(p.url);
-          const text = await res.text();
-          const chans = parseM3U(text, p);
-          loaded.push(...chans);
-        } catch (e) {
-          console.warn('Failed to load playlist', p.name, e);
-        }
-      }
-      if (loaded.length) {
-        const seen = new Set(staticChannels.map(c => c.url));
-        const uniq = loaded.filter(c => c.url && !seen.has(c.url) && seen.add(c.url));
-        channels = [...staticChannels, ...uniq];
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: uniq }));
-        } catch (e) { /* quota exceeded, ignore */ }
-        updateStats();
-        buildFilterTabs();
-        renderPanel();
+      } else {
+        mediaFrame.classList.remove('hidden');
+        mediaFrame.onload = () => mediaLoader.classList.add('hidden');
+        mediaFrame.src = url;
+        setTimeout(() => mediaLoader.classList.add('hidden'), 4000);
       }
     }
-    loadPlaylists();
 
-    // ===================== SEARCH (scoped to player panel) =====================
-    function filterChannels() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      document.querySelectorAll('#panelGrid button').forEach(b => {
-        const title = b.getAttribute('title') || '';
-        b.style.display = title.toLowerCase().includes(q) ? 'flex' : 'none';
-      });
+    function closeMedia() {
+      mediaPlayer.classList.add('hidden');
+      mediaPlayer.classList.remove('flex');
+      if (mediaHls) { mediaHls.destroy(); mediaHls = null; }
+      mediaVideo.pause(); mediaVideo.removeAttribute('src'); mediaVideo.load();
+      mediaFrame.src = '';
+      document.body.style.overflow = '';
     }
 
-    // ===================== PLAYER LOGIC =====================
+    // ===================== LIVE PLAYER =====================
     const playerModal = document.getElementById('playerModal');
     const video = document.getElementById('videoPlayer');
     const modalChannelTitle = document.getElementById('modalChannelTitle');
@@ -621,19 +689,12 @@
     const btnMute = document.getElementById('btnMute');
     const btnFullscreen = document.getElementById('btnFullscreen');
 
-    let hls = null, currentUrl = '', currentIndex = -1, panelFilter = 'all';
+    let hls = null, currentUrl = '', currentIndex = -1;
     let loadingTimer = null;
 
-    function togglePlay() {
-      if (video.paused) { video.play(); } else { video.pause(); }
-    }
-
-    video.addEventListener('play', () => {
-      btnPlayPause.innerHTML = '<i class="fa-solid fa-pause text-lg"></i>';
-    });
-    video.addEventListener('pause', () => {
-      btnPlayPause.innerHTML = '<i class="fa-solid fa-play text-lg"></i>';
-    });
+    function togglePlay() { if (video.paused) video.play(); else video.pause(); }
+    video.addEventListener('play', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-pause text-lg"></i>'; });
+    video.addEventListener('pause', () => { btnPlayPause.innerHTML = '<i class="fa-solid fa-play text-lg"></i>'; });
 
     function toggleMute() {
       video.muted = !video.muted;
@@ -644,66 +705,31 @@
 
     function toggleFullscreen() {
       if (!document.fullscreenElement) {
-        video.requestFullscreen().catch(err => console.log(`Fullscreen error: ${err.message}`));
+        video.requestFullscreen().catch(() => {});
         btnFullscreen.innerHTML = '<i class="fa-solid fa-compress text-lg"></i>';
       } else {
         document.exitFullscreen();
         btnFullscreen.innerHTML = '<i class="fa-solid fa-expand text-lg"></i>';
       }
     }
-
     document.addEventListener('fullscreenchange', () => {
       btnFullscreen.innerHTML = document.fullscreenElement
         ? '<i class="fa-solid fa-compress text-lg"></i>'
         : '<i class="fa-solid fa-expand text-lg"></i>';
     });
 
-    function buildFilterTabs() {
-      const tabContainer = document.getElementById('filterTabs');
-      const catsInUse = new Set(channels.map(c => c.categoryKey).filter(Boolean));
-      const available = CATEGORY_ORDER.filter(k => catsInUse.has(k));
-
-      tabContainer.innerHTML =
-        `<button data-f="all" class="ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-blue-600 text-white shadow-lg shadow-blue-500/30">All</button>` +
-        available.map(k => {
-          const label = (CATEGORY_META[k] && CATEGORY_META[k].label) || k;
-          return `<button data-f="${k}" class="ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300">${label}</button>`;
-        }).join('');
-
-      tabContainer.querySelectorAll('.ptab').forEach(b => b.onclick = () => setFilter(b.dataset.f));
-    }
-
     function renderPanel() {
-      const filtered = channels
-        .map((c, i) => ({ c, i }))
-        .filter(({ c }) => panelFilter === 'all' || c.categoryKey === panelFilter);
-
-      if (!filtered.length) {
-        panelGrid.innerHTML = `<p class="col-span-4 text-center text-slate-500 text-xs py-8">No channels in this category yet.</p>`;
-        return;
-      }
-
-      panelGrid.innerHTML = filtered.map(({ c, i: realIdx }) => `
-        <button onclick="playByIndex(${realIdx})" title="${c.name}"
-          class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 transition-transform active:scale-95 ${realIdx === currentIndex ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-80'}">
+      panelGrid.innerHTML = staticChannels.map((c, i) => `
+        <button onclick="playByIndex(${i})" title="${c.name}"
+          class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 transition-transform active:scale-95 ${i === currentIndex ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-80'}">
           ${c.logoUrl
             ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-[12px] text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
             : `<span class="text-slate-900 font-bold text-[12px] text-center break-words leading-tight">${c.logoText}</span>`}
         </button>`).join('');
     }
 
-    function setFilter(f) {
-      panelFilter = f;
-      document.querySelectorAll('.ptab').forEach(b => {
-        const on = b.dataset.f === f;
-        b.className = 'ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ' +
-          (on ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30' : 'bg-slate-800 text-slate-300');
-      });
-      renderPanel();
-    }
-
     function playByIndex(i) {
-      const c = channels[i];
+      const c = staticChannels[i];
       if (!c) return;
       currentIndex = i;
       currentUrl = c.url;
@@ -712,19 +738,17 @@
       initStream(c.url);
     }
 
-    function openPlayer(i, initialFilter) {
+    function openPlayer(i) {
       playerModal.classList.remove('hidden');
       setTimeout(() => playerModal.classList.remove('opacity-0'), 10);
       document.body.style.overflow = 'hidden';
 
-      // Warm up the video element immediately
       video.preload = 'auto';
       video.muted = true;
       try { video.load(); } catch (e) {}
 
-      buildFilterTabs();
-      setFilter(initialFilter || 'all');
-      playByIndex(i);
+      renderPanel();
+      playByIndex(i || 0);
       window.__androidGuard?.pushGuard();
     }
 
@@ -743,12 +767,10 @@
 
     function initStream(url) {
       if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
-
       loadingOverlay.classList.remove('hidden');
       errorOverlay.classList.add('hidden');
       if (hls) { hls.destroy(); hls = null; }
 
-      // Hide loader as soon as video truly starts playing
       const onPlaying = () => {
         if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
         loadingOverlay.classList.add('hidden');
@@ -756,7 +778,6 @@
       };
       video.addEventListener('playing', onPlaying);
 
-      // Fallback error after 12s
       loadingTimer = setTimeout(() => {
         loadingOverlay.classList.add('hidden');
         showError('Stream is taking too long. Tap Retry.');
@@ -764,30 +785,18 @@
 
       if (Hls.isSupported()) {
         hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: false,
-          startLevel: 0,
-          capLevelToPlayerSize: true,
-          abrEwmaDefaultEstimate: 300000,
-          maxBufferLength: 8,
-          maxMaxBufferLength: 20,
-          manifestLoadingTimeOut: 6000,
-          manifestLoadingMaxRetry: 1,
-          levelLoadingTimeOut: 6000,
-          levelLoadingMaxRetry: 1,
-          fragLoadingTimeOut: 10000,
-          fragLoadingMaxRetry: 2,
-          liveSyncDurationCount: 2,
-          liveMaxLatencyDurationCount: 5,
-          autoStartLoad: true,
-          startFragPrefetch: true
+          enableWorker: true, lowLatencyMode: false, startLevel: 0,
+          capLevelToPlayerSize: true, abrEwmaDefaultEstimate: 300000,
+          maxBufferLength: 8, maxMaxBufferLength: 20,
+          manifestLoadingTimeOut: 6000, manifestLoadingMaxRetry: 1,
+          levelLoadingTimeOut: 6000, levelLoadingMaxRetry: 1,
+          fragLoadingTimeOut: 10000, fragLoadingMaxRetry: 2,
+          liveSyncDurationCount: 2, liveMaxLatencyDurationCount: 5,
+          autoStartLoad: true, startFragPrefetch: true
         });
         hls.loadSource(url);
         hls.attachMedia(video);
-
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          video.play().catch(() => {});
-        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
         hls.on(Hls.Events.ERROR, (e, data) => {
           if (!data.fatal) return;
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -813,7 +822,10 @@
     function retryStream() { if (currentUrl) initStream(currentUrl); }
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !playerModal.classList.contains('hidden')) closePlayer();
+      if (e.key !== 'Escape') return;
+      if (!mediaPlayer.classList.contains('hidden')) closeMedia();
+      else if (!document.getElementById('detailOverlay').classList.contains('hidden')) closeDetail();
+      else if (!playerModal.classList.contains('hidden')) closePlayer();
     });
 
     function showView(v) {
@@ -821,20 +833,8 @@
       document.getElementById('homeMain')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openCategory(catKey) {
-      if (catKey === 'all') {
-        // Open player with all channels
-        openPlayer(0, 'all');
-        document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
-        document.querySelector('[data-nav="live"]')?.classList.add('active');
-        return;
-      }
-      const idx = channels.findIndex(c => c.categoryKey === catKey);
-      if (idx === -1) { openPlayer(0); return; }
-      document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
-      if (catKey === 'nepali') document.querySelector('[data-nav="live"]')?.classList.add('active');
-      openPlayer(idx, catKey);
-    }
+    // ===================== INIT =====================
+    renderHomeRows();
   </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
