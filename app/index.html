@@ -148,6 +148,14 @@
       max-height: 100%;
       object-fit: contain;
     }
+
+    .channel-tile .ch-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body class="h-full antialiased selection:bg-brand-500 selection:text-white">
@@ -201,7 +209,7 @@
         </div>
       </section>
 
-      <!-- MOVIES (4 only) -->
+      <!-- MOVIES -->
       <section class="px-3 mt-6">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -212,7 +220,7 @@
         <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="movieRow"></div>
       </section>
 
-      <!-- SERIES (4 only) -->
+      <!-- SERIES -->
       <section class="px-3 mt-6">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -223,7 +231,7 @@
         <div class="flex gap-3 overflow-x-auto no-sb pb-2" id="seriesRow"></div>
       </section>
 
-      <!-- LIVE TV (4 only) -->
+      <!-- LIVE TV -->
       <section class="px-3 mt-6">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -319,7 +327,7 @@
     </div>
   </div>
 
-  <!-- MOVIE / SERIES DETAIL + PLAYER OVERLAY -->
+  <!-- MOVIE / SERIES DETAIL -->
   <div id="detailOverlay" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4" onclick="if(event.target===this)closeDetail()">
     <div class="w-full max-w-md bg-[#161b26] border border-slate-700 rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto relative">
       <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center">
@@ -342,7 +350,7 @@
     </div>
   </div>
 
-  <!-- MEDIA PLAYER (movies/series) -->
+  <!-- MEDIA PLAYER -->
   <div id="mediaPlayer" class="fixed inset-0 z-[70] bg-black hidden flex-col">
     <div class="flex items-center gap-3 px-4 py-3 bg-black/90 z-20 shrink-0" style="padding-top: calc(env(safe-area-inset-top) + 8px);">
       <button onclick="closeMedia()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white shrink-0">
@@ -384,22 +392,22 @@
       if (!bar.classList.contains('hidden')) document.getElementById('searchInput').focus();
     }
 
-    // ===================== LIVE CHANNELS =====================
+    // ===================== STATIC CHANNELS =====================
     const staticChannels = [
       { id: "aaj-tak-hd", name: "Aaj Tak HD", categoryKey: "news", logoText: "AT", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Aaj_Tak_Logo.svg/512px-Aaj_Tak_Logo.svg.png",
+        logoUrl: "https://static.wikia.nocookie.net/logopedia/images/9/93/Aaj_Tak_HD_v2.png/revision/latest?cb=20210310202037",
         url: "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8" },
       { id: "abp-news", name: "ABP News", categoryKey: "news", logoText: "ABP", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/ABP_News_logo.svg/512px-ABP_News_logo.svg.png",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/4/48/ABP_News_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
         url: "https://d2q8xqis9o7c6e.cloudfront.net/abpnews/index.m3u8" },
       { id: "ndtv-24x7", name: "NDTV 24x7", categoryKey: "news", logoText: "NDTV", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/NDTV_24x7_logo.svg/512px-NDTV_24x7_logo.svg.png",
+        logoUrl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Ndtv-logo-new.svg/1280px-Ndtv-logo-new.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
         url: "https://ndtv24x7elemarchana.akamaized.net/hls/live/2005693/ndtv24x7/ndtv24x7master.m3u8" },
       { id: "republic-bharat", name: "Republic Bharat", categoryKey: "news", logoText: "RB", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Republic_Bharat_logo.svg/512px-Republic_Bharat_logo.svg.png",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh8pYp9eht1Rg5BgZavm5hJMZNuw6J0UKT5NjmKUcrcQ&s=10",
         url: "https://republic.pc.cdn.bitgravity.com/live/republicbharat/index.m3u8" },
       { id: "india-today", name: "India Today", categoryKey: "news", logoText: "IT", badge: "HD",
-        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/India_Today_Logo.svg/512px-India_Today_Logo.svg.png",
+        logoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgUvRcW8DQUeQd_y36Q4yvHkwIbJSmVYxRfbXEyYGxxzneWyW7uXGpYhU&s=10",
         url: "https://indiatodaylive.akamaized.net/hls/live/2010609/indiatodaylive/index.m3u8" },
       { id: "news18-india", name: "News18 India", categoryKey: "news", logoText: "N18", badge: "HD",
         logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/News18_India_Logo.svg/512px-News18_India_Logo.svg.png",
@@ -487,15 +495,116 @@
         url: "https://d1l4jgwfvc1j3f.cloudfront.net/ColorsCineplex/index.m3u8" }
     ];
 
-    // ===================== HOME DATA: 4 LIVE =====================
-    const homeLive = [
-      staticChannels.find(c => c.id === "aaj-tak-hd"),
-      staticChannels.find(c => c.id === "dd-sports-hd"),
-      staticChannels.find(c => c.id === "9xm"),
-      staticChannels.find(c => c.id === "star-plus")
+    // ===================== PLAYLISTS =====================
+    const PLAYLISTS = [
+      { name: "India (Hindi & more)", url: "https://iptv-org.github.io/iptv/countries/in.m3u", defaultCategory: "entertainment" },
+      { name: "Nepal", url: "https://iptv-org.github.io/iptv/countries/np.m3u", defaultCategory: "nepali" }
     ];
 
-    // ===================== HOME DATA: 4 MOVIES =====================
+    let allChannels = [...staticChannels];
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function guessCategory(name, group) {
+      const s = ((name || '') + ' ' + (group || '')).toLowerCase();
+      if (/\bnews\b|samachar|khabar|24x7|headline/.test(s)) return 'news';
+      if (/\bsport|sports|espn|star sports|willow|cricket|football/.test(s)) return 'sports';
+      if (/\bmusic|mtv|9xm|zoom\b/.test(s)) return 'music';
+      if (/\bmovie|cinema|max|gold|plex|cineplex|picture/.test(s)) return 'movies';
+      if (/\bnepal|nepali|himalaya|kantipur|ntv|image|abc|ap1|avenir|dishhome/.test(s)) return 'nepali';
+      if (/\bkid|cartoon|toon|disney|nick|pogo/.test(s)) return 'kids';
+      if (/\bcomedy|entertainment|star|zee|sony|colors|colours|&tv|life\b/.test(s)) return 'entertainment';
+      return 'entertainment';
+    }
+
+    function parseM3U(text, defaultCategory) {
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      let pending = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF')) {
+          const nameMatch = line.match(/,(.*)$/);
+          const name = nameMatch ? nameMatch[1].trim() : 'Unknown';
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const idMatch = line.match(/tvg-id="([^"]*)"/i);
+          pending = {
+            name,
+            logoUrl: logoMatch ? logoMatch[1] : '',
+            group: groupMatch ? groupMatch[1] : '',
+            tvgId: idMatch ? idMatch[1] : ''
+          };
+        } else if (!line.startsWith('#') && pending) {
+          const url = line;
+          const id = 'pl-' + (pending.tvgId || pending.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+          // If playlist is Nepal, force category 'nepali'
+          const cat = defaultCategory === 'nepali' ? 'nepali' : (guessCategory(pending.name, pending.group) || defaultCategory);
+          out.push({
+            id,
+            name: pending.name,
+            categoryKey: cat,
+            logoText: pending.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'TV',
+            badge: 'LIVE',
+            logoUrl: pending.logoUrl,
+            url
+          });
+          pending = null;
+        }
+      }
+      return out;
+    }
+
+    async function loadPlaylists() {
+      const seenIds = new Set(allChannels.map(c => c.id));
+      const seenUrls = new Set(allChannels.map(c => c.url));
+      for (const pl of PLAYLISTS) {
+        try {
+          const res = await fetch(pl.url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const text = await res.text();
+          const parsed = parseM3U(text, pl.defaultCategory);
+          for (const ch of parsed) {
+            if (!ch.url) continue;
+            if (seenUrls.has(ch.url)) continue;
+            if (seenIds.has(ch.id)) continue;
+            seenIds.add(ch.id);
+            seenUrls.add(ch.url);
+            allChannels.push(ch);
+          }
+        } catch (e) {
+          console.warn('Playlist load failed:', pl.name, e);
+        }
+      }
+      buildFilterTabs();
+      renderPanel();
+      renderHomeLive();
+    }
+
+    // ===================== HOME DATA =====================
+    const homeLiveIds = ["aaj-tak-hd", "dd-sports-hd", "9xm", "star-plus"];
+
+    function renderHomeLive() {
+      const row = document.getElementById('liveRow');
+      if (!row) return;
+      const homeLive = homeLiveIds.map(id => allChannels.find(c => c.id === id)).filter(Boolean);
+      row.innerHTML = homeLive.map((c) => {
+        const realIdx = allChannels.findIndex(x => x.id === c.id);
+        const fallback = (c.logoText || 'TV').replace(/'/g, "\\'");
+        return `
+          <button onclick="openPlayer(${realIdx})" class="live-tile stream-card group">
+            <div class="logo-wrap group-hover:border-red-500/50 transition-colors">
+              ${c.logoUrl
+                ? `<img src="${c.logoUrl}" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-sm text-center break-words leading-tight\\'>${fallback}</span>'" />`
+                : `<span class="text-slate-900 font-bold text-sm">${fallback}</span>`}
+              <span class="absolute top-1 right-1 bg-red-600 text-white text-[8px] font-bold px-1 py-0.5 rounded">LIVE</span>
+            </div>
+            <span class="text-[10px] text-slate-300 font-semibold truncate block w-full text-center mt-1.5">${c.name}</span>
+          </button>`;
+      }).join('');
+    }
+
     const homeMovies = [
       { title: "Jerry on Top", genre: "Comedy / Drama", rating: "7.2",
         poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f5/Jerry_on_Top.jpg/250px-Jerry_on_Top.jpg",
@@ -515,7 +624,6 @@
         url: "https://streamimdb.ru/embed/movie/tt32357218" }
     ];
 
-    // ===================== HOME DATA: 4 SERIES =====================
     const homeSeries = [
       { title: "Panchayat S1-4", genre: "Comedy / Drama", rating: "9.0",
         poster: "https://m.media-amazon.com/images/M/MV5BNjMwYWMxNjYtY2I2NC00OWE0LTg4MmQtMmI5ZGI2NzU4ODhiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
@@ -535,14 +643,12 @@
         url: "https://streamimdb.ru/embed/tv/tt15477488" }
     ];
 
-    // ===================== RENDER HOME ROWS =====================
+    // ===================== RENDER HOME =====================
     function renderHomeRows() {
-      // MOVIES
       document.getElementById('movieRow').innerHTML = homeMovies.map((m, i) => `
         <button onclick="openDetail('movie', ${i})" class="poster-card stream-card group">
           <div class="poster-wrap">
-            ${m.poster
-              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
+            ${m.poster ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
               : `<i class="fa-solid fa-film text-3xl text-slate-600"></i>`}
           </div>
           <div class="p-1.5">
@@ -552,12 +658,10 @@
         </button>
       `).join('');
 
-      // SERIES
       document.getElementById('seriesRow').innerHTML = homeSeries.map((m, i) => `
         <button onclick="openDetail('series', ${i})" class="poster-card stream-card group">
           <div class="poster-wrap">
-            ${m.poster
-              ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
+            ${m.poster ? `<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'"/>`
               : `<i class="fa-solid fa-layer-group text-3xl text-slate-600"></i>`}
           </div>
           <div class="p-1.5">
@@ -567,23 +671,10 @@
         </button>
       `).join('');
 
-      // LIVE
-      document.getElementById('liveRow').innerHTML = homeLive.filter(Boolean).map((c) => {
-        const realIdx = staticChannels.findIndex(x => x.id === c.id);
-        return `
-          <button onclick="openPlayer(${realIdx})" class="live-tile stream-card group">
-            <div class="logo-wrap group-hover:border-red-500/50 transition-colors">
-              ${c.logoUrl
-                ? `<img src="${c.logoUrl}" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-sm text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
-                : `<span class="text-slate-900 font-bold text-sm">${c.logoText}</span>`}
-              <span class="absolute top-1 right-1 bg-red-600 text-white text-[8px] font-bold px-1 py-0.5 rounded">LIVE</span>
-            </div>
-            <span class="text-[10px] text-slate-300 font-semibold truncate block w-full text-center mt-1.5">${c.name}</span>
-          </button>`;
-      }).join('');
+      renderHomeLive();
     }
 
-    // ===================== DETAIL SHEET =====================
+    // ===================== DETAIL =====================
     function openDetail(kind, i) {
       const item = kind === 'movie' ? homeMovies[i] : homeSeries[i];
       if (!item) return;
@@ -606,7 +697,7 @@
       document.body.style.overflow = '';
     }
 
-    // ===================== MEDIA PLAYER (movie/series) =====================
+    // ===================== MEDIA PLAYER =====================
     const mediaPlayer = document.getElementById('mediaPlayer');
     const mediaFrame  = document.getElementById('mediaFrame');
     const mediaVideo  = document.getElementById('mediaVideo');
@@ -677,6 +768,7 @@
     const errorOverlay = document.getElementById('errorOverlay');
     const errorMessage = document.getElementById('errorMessage');
     const panelGrid = document.getElementById('panelGrid');
+    const filterTabs = document.getElementById('filterTabs');
     const btnPlayPause = document.getElementById('btnPlayPause');
     const btnMute = document.getElementById('btnMute');
     const btnFullscreen = document.getElementById('btnFullscreen');
@@ -710,23 +802,88 @@
         : '<i class="fa-solid fa-expand text-lg"></i>';
     });
 
-    function renderPanel() {
-      panelGrid.innerHTML = staticChannels.map((c, i) => `
-        <button onclick="playByIndex(${i})" title="${c.name}"
-          class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 transition-transform active:scale-95 ${i === currentIndex ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-80'}">
-          ${c.logoUrl
-            ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" loading="lazy" onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-[12px] text-center break-words leading-tight\\'>${c.logoText}</span>'" />`
-            : `<span class="text-slate-900 font-bold text-[12px] text-center break-words leading-tight">${c.logoText}</span>`}
-        </button>`).join('');
+    // ===================== FILTER TABS (Nepali ALWAYS 2nd) =====================
+    function buildFilterTabs() {
+      const cats = new Set(['all', 'nepali']); // force nepali to always exist
+      allChannels.forEach(c => cats.add(c.categoryKey || 'entertainment'));
+
+      // All first, Nepali second (always), then the rest
+      const order = ['all', 'nepali', 'news', 'sports', 'music', 'movies', 'entertainment', 'kids'];
+      const labels = {
+        all: 'All',
+        nepali: 'Nepali',
+        news: 'News',
+        sports: 'Sports',
+        music: 'Music',
+        movies: 'Movies',
+        entertainment: 'Entertainment',
+        kids: 'Kids'
+      };
+
+      const sorted = order.filter(c => cats.has(c))
+        .concat([...cats].filter(c => !order.includes(c)));
+
+      filterTabs.innerHTML = sorted.map(f => `
+        <button data-f="${f}" class="ptab px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors
+          ${f === currentFilter ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+          ${labels[f] || f.charAt(0).toUpperCase() + f.slice(1)}
+        </button>
+      `).join('');
+
+      filterTabs.querySelectorAll('.ptab').forEach(btn => {
+        btn.onclick = () => {
+          currentFilter = btn.dataset.f;
+          buildFilterTabs();
+          renderPanel();
+        };
+      });
     }
 
+    // ===================== RENDER CHANNEL PANEL =====================
+    function renderPanel() {
+      const filtered = allChannels.filter(c => {
+        if (currentFilter !== 'all' && c.categoryKey !== currentFilter) return false;
+        if (searchQuery) {
+          return (c.name || '').toLowerCase().includes(searchQuery) ||
+                 (c.categoryKey || '').toLowerCase().includes(searchQuery);
+        }
+        return true;
+      });
+
+      panelGrid.innerHTML = filtered.map(c => {
+        const idx = allChannels.indexOf(c);
+        const isActive = idx === currentIndex;
+        const fallback = (c.logoText || 'TV').replace(/'/g, "\\'");
+        return `
+          <button onclick="playByIndex(${idx})" title="${c.name.replace(/"/g, '&quot;')}"
+            class="channel-tile w-full flex flex-col items-center gap-1 p-0 bg-transparent border-0 active:scale-95 transition-transform">
+            <div class="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 border-2 overflow-hidden ${isActive ? 'border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'border-transparent opacity-85'}">
+              ${c.logoUrl
+                ? `<img src="${c.logoUrl}" class="max-w-full max-h-full object-contain" loading="lazy"
+                     onerror="this.outerHTML='<span class=\\'text-slate-900 font-bold text-[12px] text-center break-words leading-tight\\'>${fallback}</span>'" />`
+                : `<span class="text-slate-900 font-bold text-[12px] text-center break-words leading-tight">${fallback}</span>`}
+            </div>
+            <span class="ch-name text-[10px] text-slate-300 font-semibold text-center leading-tight w-full">${c.name}</span>
+          </button>`;
+      }).join('');
+
+      if (!filtered.length) {
+        panelGrid.innerHTML = `<div class="col-span-4 text-center text-slate-500 text-sm py-8">No channels found.</div>`;
+      }
+    }
+
+    function highlightCurrent() {
+      renderPanel();
+    }
+
+    // ===================== PLAY LIVE =====================
     function playByIndex(i) {
-      const c = staticChannels[i];
+      const c = allChannels[i];
       if (!c) return;
       currentIndex = i;
       currentUrl = c.url;
       modalChannelTitle.textContent = c.name;
-      renderPanel();
+      highlightCurrent();
       initStream(c.url);
     }
 
@@ -739,6 +896,7 @@
       video.muted = true;
       try { video.load(); } catch (e) {}
 
+      buildFilterTabs();
       renderPanel();
       playByIndex(i || 0);
       window.__androidGuard?.pushGuard();
@@ -825,8 +983,17 @@
       document.getElementById('homeMain')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function filterChannels() {
+      searchQuery = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      renderPanel();
+    }
+    window.filterChannels = filterChannels;
+
     // ===================== INIT =====================
     renderHomeRows();
+    buildFilterTabs();
+    renderPanel();
+    loadPlaylists();
   </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
