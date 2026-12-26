@@ -28,6 +28,46 @@
     } } }
   </script>
   <style>
+    /* --- SMOOTHNESS & HIGH REFRESH RATE OPTIMIZATIONS --- */
+    /* Use will-change for animated elements */
+    .stream-card, .bnav-item, .live-tile, .poster-card, .channel-tile {
+      will-change: transform, box-shadow;
+    }
+    /* Remove non-accelerated hover/active transitions for high FPS */
+    .stream-card {
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .stream-card:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .stream-card:active {
+      transform: scale(0.98);
+    }
+    /* Use transform for active states instead of layout-affecting properties */
+    .channel-tile:active {
+      transform: scale(0.96);
+    }
+    /* GPU-friendly scroll containers */
+    .hscroll, .no-sb, main.page {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    /* Smooth opacity for modals */
+    #playerModal, #detailOverlay, #mediaPlayer {
+      will-change: opacity;
+      transition: opacity 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    /* Reduce expensive blur on high-refresh devices */
+    @media (min-resolution: 90dpi), (min-resolution: 144dpi) {
+      .backdrop-blur-md, .backdrop-blur-sm {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+    }
+    /* Hide scrollbars */
     ::-webkit-scrollbar { width: 0; height: 0; }
     .no-sb { scrollbar-width: none; -ms-overflow-style: none; }
     .no-sb::-webkit-scrollbar { display: none; }
@@ -44,6 +84,9 @@
       background: #0b0f19;
       height: 100%;
       overflow: hidden;
+      /* Enable high refresh rate rendering */
+      image-rendering: -webkit-optimize-contrast;
+      text-rendering: optimizeSpeed;
     }
     input, textarea { user-select: text; -webkit-user-select: text; }
     img { -webkit-user-drag: none; }
@@ -53,6 +96,7 @@
       inset: 0;
       display: flex;
       flex-direction: column;
+      will-change: transform;
     }
 
     .app-header { padding-top: env(safe-area-inset-top); flex-shrink: 0; }
@@ -65,28 +109,18 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
-    }
-
-    .stream-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .stream-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-    .stream-card:active {
-      transform: scale(0.96);
+      transform: translateZ(0);
     }
 
     .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
     .hscroll > * { scroll-snap-align: start; }
 
-    #playerModal { transition: opacity .2s ease; }
+    #playerModal { transition: opacity .18s cubic-bezier(0.2, 0.9, 0.3, 1); }
 
-    .bnav-item { color: #64748b; transition: color .15s ease; }
+    .bnav-item { color: #64748b; transition: color .12s ease; will-change: color; }
     .bnav-item.active { color: #3b82f6; }
     .bnav-item.active i { transform: translateY(-1px); }
-    .bnav-item i { transition: transform .15s ease; }
+    .bnav-item i { transition: transform .12s ease; }
 
     .stat-number { font-variant-numeric: tabular-nums; }
 
@@ -111,6 +145,7 @@
       background: #161b26;
       border: 1px solid #1e293b;
       text-align: left;
+      will-change: transform;
     }
     .poster-card .poster-wrap {
       aspect-ratio: 2/3;
@@ -129,6 +164,7 @@
     .live-tile {
       flex-shrink: 0;
       width: 112px;
+      will-change: transform;
     }
     .live-tile .logo-wrap {
       width: 112px;
@@ -155,6 +191,25 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       word-break: break-word;
+    }
+
+    /* Video player optimizations */
+    video, iframe {
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    /* Reduce heavy animations on high refresh */
+    @media (prefers-reduced-motion: no-preference) and (min-resolution: 90dpi) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .live-dot { animation: livePulse 1.5s ease-in-out infinite !important; }
+      .stream-card { transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
+      .bnav-item { transition: color .12s ease !important; }
+      #playerModal { transition: opacity .18s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
     }
   </style>
 </head>
@@ -536,7 +591,6 @@
         } else if (!line.startsWith('#') && pending) {
           const url = line;
           const id = 'pl-' + (pending.tvgId || pending.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
-          // If playlist is Nepal, force category 'nepali'
           const cat = defaultCategory === 'nepali' ? 'nepali' : (guessCategory(pending.name, pending.group) || defaultCategory);
           out.push({
             id,
@@ -580,7 +634,7 @@
     }
 
     // ===================== HOME DATA =====================
-    const homeLiveIds = ["aaj-tak-hd", "dd-sports-hd", "9xm", "star-plus"];
+    const homeLiveIds = ["aaj-tak-hd", "dd-sports-hd", "", "star-plus"];
 
     function renderHomeLive() {
       const row = document.getElementById('liveRow');
@@ -801,10 +855,9 @@
 
     // ===================== FILTER TABS (Nepali ALWAYS 2nd) =====================
     function buildFilterTabs() {
-      const cats = new Set(['all', 'nepali']); // force nepali to always exist
+      const cats = new Set(['all', 'nepali']);
       allChannels.forEach(c => cats.add(c.categoryKey || 'entertainment'));
 
-      // All first, Nepali second (always), then the rest
       const order = ['all', 'nepali', 'news', 'sports', 'music', 'movies', 'entertainment', 'kids'];
       const labels = {
         all: 'All',
