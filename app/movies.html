@@ -21,6 +21,7 @@
     } } }
   </script>
   <style>
+    /* --- HIGH REFRESH RATE SMOOTHNESS OPTIMIZATIONS --- */
     ::-webkit-scrollbar { width: 0; height: 0; }
     .no-sb { scrollbar-width: none; -ms-overflow-style: none; }
     .no-sb::-webkit-scrollbar { display: none; }
@@ -33,30 +34,62 @@
       user-select: none;
       -webkit-user-select: none;
       background: #0b0f19;
+      /* High refresh friendly rendering */
+      image-rendering: -webkit-optimize-contrast;
+      text-rendering: optimizeSpeed;
     }
     input { user-select: text; -webkit-user-select: text; }
     img { -webkit-user-drag: none; }
 
+    /* GPU-promoted layers for smooth scrolling & transforms */
+    main.page, .hscroll, #rows, .ctab, .movie-card {
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
     .app-header { padding-top: env(safe-area-inset-top); }
     .bottom-nav { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
-    main.page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    main.page {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
 
-    .movie-card { transition: transform .15s ease; }
-    .movie-card:active { transform: scale(0.95); }
+    /* Snap-based transforms for cards — uses transform only (GPU) */
+    .movie-card {
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform;
+    }
+    .movie-card:active {
+      transform: scale(0.95) translateZ(0);
+    }
 
-    .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+    .hscroll {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
     .hscroll > * { scroll-snap-align: start; }
 
-    .bnav-item { color: #64748b; transition: color .15s ease; }
+    .bnav-item { color: #64748b; transition: color .12s ease; will-change: color; }
     .bnav-item.active { color: #3b82f6; }
 
-    #detailsModal > div { animation: modalIn .25s ease-out; }
+    /* Modal entrance — pure transform/opacity */
+    #detailsModal > div {
+      animation: modalIn .22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform, opacity;
+    }
     @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    #seekBar { -webkit-appearance: none; appearance: none; }
+    /* Seek bar thumb — keep GPU friendly */
+    #seekBar {
+      -webkit-appearance: none; appearance: none;
+      will-change: transform;
+    }
     #seekBar::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 14px; height: 14px; border-radius: 9999px;
@@ -67,8 +100,34 @@
       width: 14px; height: 14px; border: 0; border-radius: 9999px;
       background: #3b82f6; cursor: pointer;
     }
-    #movieFrame { background: #000; }
-    #moviePlayer { background: #000; }
+    #movieFrame, #moviePlayer { background: #000; }
+
+    /* Reduce expensive blur on high-refresh devices */
+    @media (min-resolution: 90dpi), (min-resolution: 144dpi) {
+      .backdrop-blur-md, .backdrop-blur, .backdrop-blur-xl {
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+      }
+    }
+
+    /* Video / iframe GPU layer */
+    video, iframe {
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    /* Disable non-essential animations on high refresh to preserve frame budget */
+    @media (prefers-reduced-motion: no-preference) and (min-resolution: 90dpi) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .movie-card { transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
+      #detailsModal > div { animation: modalIn .22s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
+      .bnav-item { transition: color .12s ease !important; }
+    }
   </style>
 </head>
 <body class="h-full antialiased selection:bg-brand-500 selection:text-white">
@@ -77,7 +136,7 @@
   <header class="app-header sticky top-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md border-b border-slate-800">
     <div class="flex items-center justify-between h-14 px-4">
       <a href="index.html" class="flex items-center font-black text-xl tracking-tight">
-      <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
+        <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
       </a>
       <div class="flex items-center gap-1">
         <button onclick="toggleSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
@@ -139,7 +198,6 @@
     <!-- Video / iframe layer -->
     <div class="absolute inset-0 flex items-center justify-center">
       <video id="moviePlayer" class="w-full h-full hidden object-contain" playsinline webkit-playsinline></video>
-      <!-- SANDBOX REMOVED -->
       <iframe id="movieFrame" class="w-full h-full hidden border-0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
 
       <!-- Loading spinner -->
@@ -269,53 +327,47 @@
     // ===================== CONTENT DATABASE =====================
     const contentDatabase = [
       /* ---------- NEPALI ---------- */
-            
-       { id: "jerry-on-top", title: "Jerry on Top", type: "movie", genre: "Comedy / Drama", industry: "nepali", rating: "7.2",
+      { id: "jerry-on-top", title: "Jerry on Top", type: "movie", genre: "Comedy / Drama", industry: "nepali", rating: "7.2",
         poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f5/Jerry_on_Top.jpg/250px-Jerry_on_Top.jpg",
         streamUrl: "https://ia601808.us.archive.org/8/items/jerry-on-top-full-movie-anmol-k.-c-jassita-gurung-aanchal-sharma-new-nepali-movie/Jerry%20on%20Top%20%E0%A4%9C%E0%A5%87%E0%A4%B0%E0%A5%80%20%E0%A4%85%E0%A4%A8%20%E0%A4%9F%E0%A4%AA%20Full%20Movie%20Anmol%20K.C%20Jassita%20Gurung%20Aanchal%20Sharma-%20New%20Nepali%20Movie.ia.mp4",
         releaseDate: "2025-09-12",
         description: "A young man navigates love, friendship, and family expectations in this heartwarming Nepali comedy-drama featuring Anmol K.C., Jassita Gurung, and Aanchal Sharma." },
-    
-  { id: "Jhinge-daau", title: "Jhingedaau", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.2",
+
+      { id: "Jhinge-daau", title: "Jhingedaau", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.2",
         poster: "https://m.media-amazon.com/images/M/MV5BMTdkNTg0MGEtNzE0OC00ZjRlLWJiODEtNjY1ZDJiZDU1YWZiXkEyXkFqcGc@._V1_.jpg",
         streamUrl: "https://ia803103.us.archive.org/26/items/jhingedaau-new-nepali-full-movie-2026-keki-adhikari-aanchal-sharma-mukun-bhusal-kusha-bista/JHINGEDAAU%20New%20Nepali%20Full%20Movie%202026%20Keki%20Adhikari%20Aanchal%20Sharma%20Mukun%20Bhusal%20Kusha%20Bista.ia.mp4",
         releaseDate: "2022",
         description: "Based on a story by Bhimnidhi Tiwari the film portrays two sisters-in-law whose friendly rivalry during the traditional dice game Jhinge Dau leads to family discord, highlighting the unforeseen consequences of seemingly harmless actions." },
-      
-        { id: "behuli-from-meghauli", title: "Behuli from Meghauli", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.5",
+
+      { id: "behuli-from-meghauli", title: "Behuli from Meghauli", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.5",
         poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRILmM0oYLE7gDiBCRf5N1fp47KAUW0JBdr_JZQeDkZ9A&s=10",
         streamUrl: "https://ia801600.us.archive.org/29/items/behuli-from-meghauli-new-nepali-full-movie-4-k-swastima-khadka-nischal-basnet-simran-rakshya/BEHULI%20from%20MEGHAULI%20New%20Nepali%20Full%20Movie%204K%20Swastima%20Khadka%20Nischal%20Basnet%20Simran%20Rakshya.ia.mp4",
         releaseDate: "2025-10-24",
         description: "A touching Nepali family drama starring Swastima Khadka and Nischal Basnet, exploring tradition, love, and the journey of a bride from Meghauli." },
 
-       { id: "Unko-Sweater", title: "Unko Sweater", type: "movie", genre: "Drama / Love", industry: "nepali", rating: "7.2",
+      { id: "Unko-Sweater", title: "Unko Sweater", type: "movie", genre: "Drama / Love", industry: "nepali", rating: "7.2",
         poster: "https://m.media-amazon.com/images/M/MV5BNTYzODFmN2UtY2JlZS00NzZhLTk0NWUtNzNhZmQzYTNjY2ExXkEyXkFqcGc@._V1_.jpg",
         streamUrl: "https://ia801607.us.archive.org/9/items/unko-sweater-full-movie-ft.-bipin-karki-miruna-magar-alex-paras-parikshya-limbu/Unko%20Sweater%20%E0%A4%8A%E0%A4%A8%E0%A4%95%E0%A5%8B%20%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A5%80%E0%A4%9F%E0%A4%B0%20Full%20Movie%20-%20ft.%20Bipin%20Karki%20Miruna%20Magar%20Alex%20Paras%20Parikshya%20Limbu.ia.mp4",
         releaseDate: "2025",
         description: "Based in the multi-cultural settings of Eastern hills of Panchthar, Nepal, the film will take us on a beautiful journey filled with the warmth of love and human connections" },
-     
-{ id: "dayarani", title: "Dayarani", type: "movie", genre: "Drama / Family",
-        industry: "nepali", rating: "7.5",
+
+      { id: "dayarani", title: "Dayarani", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.5",
         poster: "https://tfnnew.in-maa-1.linodeobjects.com/uploads/medias/dayarani.jpg",
         streamUrl: "https://ia800106.us.archive.org/35/items/dayarani-new-nepali-full-movie-2025-dayahang-rai-bijay-baral-diya-pun-shrisha-720-p-hd/DAYARANI%20__%20New%20Nepali%20Full%20Movie%202025%20_%20Dayahang%20Rai%20_%20Bijay%20Baral%20_%20Diya%20Pun%20_%20Shrisha%28720P_HD%29.mp4",
         releaseDate: "2025-10-24",
         description: "A powerful Nepali drama starring Dayahang Rai, Bijay Baral, Diya Pun, and Shrisha, exploring family bonds, love, and the struggles of life in Nepal." },
 
-          { id: "mahapurush", title: "Mahapurush", type: "movie", genre: "Comedy / Drama", industry: "nepali", rating: "7.0",
+      { id: "mahapurush", title: "Mahapurush", type: "movie", genre: "Comedy / Drama", industry: "nepali", rating: "7.0",
         poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTeg-p6iHxj4K2uDn-MjU3Kf1GLk12mzvTWiSVIQZxRv9PErp4nZNFRFU&s=10",
         streamUrl: "https://ia801007.us.archive.org/13/items/mahapurush-new-nepali-full-movie-2024/Mahapurush%20-%20New%20Nepali%20Full%20Movie%202024%20%20Ft.Maha%20Jodi%2C%20Gauri%20Malla%2C%20Arun%20Chhetri%2C%20Anjana%20Baraili%20-%20Kendra%20Motion%20Pictures%20%281080p%2C%20av1%29.ia.mp4",
         releaseDate: "2024-10-18",
-description: "A Nepali comedy-drama featuring the beloved Maha Jodi, Gauri Malla, Arun Chhetri, and Anjana Baraili, delivering laughter and heart in this 2024 hit from Kendra Motion Pictures." },
+        description: "A Nepali comedy-drama featuring the beloved Maha Jodi, Gauri Malla, Arun Chhetri, and Anjana Baraili, delivering laughter and heart in this 2024 hit from Kendra Motion Pictures." },
 
-      
-         { id: "ghar-jwai", title: "gharjwai", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.2",
+      { id: "ghar-jwai", title: "gharjwai", type: "movie", genre: "Drama / Family", industry: "nepali", rating: "7.2",
         poster: "https://upload.wikimedia.org/wikipedia/en/c/c5/Gharjwai_Nepali_film.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
         streamUrl: "https://ia801505.us.archive.org/3/items/gharjwai-new-nepali-full-movie-2082-dayahang-rai-miruna-magar-nepalimovie-newnepalimovie-1080p/Gharjwai_-_New_Nepali_Full_Movie_2082_-_Dayahang_Rai%2C_Miruna_Magar_%23nepalimovie_%23NEWNEPALIMOVIE%281080p%29.ia.mp4",
         releaseDate: "2024",
         description: "A farmer's life intersects with a young woman and a mysterious stranger. As their secrets emerge, past connections surface and their fates become interlinked in a rural setting." },
-     
-        
-      
 
       /* ---------- BOLLYWOOD ---------- */
       { id: "Ramayana", title: "Ramayana: Rise of a Legend", type: "movie", genre: "Mythological epic", industry: "bollywood", rating: "9",
@@ -719,7 +771,6 @@ description: "A Nepali comedy-drama featuring the beloved Maha Jodi, Gauri Malla
 
     setCat('all');
   </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
