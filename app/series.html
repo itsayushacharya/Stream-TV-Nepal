@@ -21,6 +21,7 @@
     } } }
   </script>
   <style>
+    /* --- HIGH REFRESH RATE SMOOTHNESS OPTIMIZATIONS --- */
     ::-webkit-scrollbar { width: 0; height: 0; }
     .no-sb { scrollbar-width: none; -ms-overflow-style: none; }
     .no-sb::-webkit-scrollbar { display: none; }
@@ -33,30 +34,61 @@
       user-select: none;
       -webkit-user-select: none;
       background: #0b0f19;
+      image-rendering: -webkit-optimize-contrast;
+      text-rendering: optimizeSpeed;
     }
     input { user-select: text; -webkit-user-select: text; }
     img { -webkit-user-drag: none; }
 
+    /* GPU-promoted layers for smooth scrolling & transforms */
+    main.page, #rows, .movie-card, .bnav-item {
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
     .app-header { padding-top: env(safe-area-inset-top); }
     .bottom-nav { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
-    main.page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    main.page {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
 
-    .movie-card { transition: transform .15s ease; }
-    .movie-card:active { transform: scale(0.95); }
+    /* GPU-friendly card transform */
+    .movie-card {
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform;
+    }
+    .movie-card:active {
+      transform: scale(0.95) translateZ(0);
+    }
 
-    .hscroll { overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+    .hscroll {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
     .hscroll > * { scroll-snap-align: start; }
 
-    .bnav-item { color: #64748b; transition: color .15s ease; }
+    .bnav-item { color: #64748b; transition: color .12s ease; will-change: color; }
     .bnav-item.active { color: #3b82f6; }
 
-    #detailsModal > div { animation: modalIn .25s ease-out; }
+    /* Modal entrance — pure transform/opacity */
+    #detailsModal > div {
+      animation: modalIn .22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      will-change: transform, opacity;
+    }
     @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    #seekBar { -webkit-appearance: none; appearance: none; }
+    /* Seek bar thumb — keep GPU friendly */
+    #seekBar {
+      -webkit-appearance: none; appearance: none;
+      will-change: transform;
+    }
     #seekBar::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 14px; height: 14px; border-radius: 9999px;
@@ -67,8 +99,34 @@
       width: 14px; height: 14px; border: 0; border-radius: 9999px;
       background: #3b82f6; cursor: pointer;
     }
-    #movieFrame { background: #000; }
-    #moviePlayer { background: #000; }
+    #movieFrame, #moviePlayer { background: #000; }
+
+    /* Reduce expensive blur on high-refresh devices */
+    @media (min-resolution: 90dpi), (min-resolution: 144dpi) {
+      .backdrop-blur-md, .backdrop-blur, .backdrop-blur-xl {
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+      }
+    }
+
+    /* Video / iframe GPU layer */
+    video, iframe {
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    /* Disable non-essential animations on high refresh to preserve frame budget */
+    @media (prefers-reduced-motion: no-preference) and (min-resolution: 90dpi) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .movie-card { transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
+      #detailsModal > div { animation: modalIn .22s cubic-bezier(0.2, 0.9, 0.3, 1) !important; }
+      .bnav-item { transition: color .12s ease !important; }
+    }
   </style>
 </head>
 <body class="h-full antialiased selection:bg-brand-500 selection:text-white">
@@ -76,7 +134,7 @@
   <header class="app-header sticky top-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md border-b border-slate-800">
     <div class="flex items-center justify-between h-14 px-4">
       <a href="index.html" class="flex items-center font-black text-xl tracking-tight">
-       <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
+        <span class="text-blue-500">Stream</span><span class="text-white">&nbsp;TV Nepal</span>
       </a>
       <div class="flex items-center gap-1">
         <button onclick="toggleSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
@@ -129,7 +187,6 @@
   <div id="playerModal" class="fixed inset-0 z-[60] bg-black hidden">
     <div class="absolute inset-0 flex items-center justify-center">
       <video id="moviePlayer" class="w-full h-full hidden object-contain" playsinline webkit-playsinline></video>
-      <!-- SANDBOX REMOVED -->
       <iframe id="movieFrame" class="w-full h-full hidden border-0" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
 
       <!-- Loading spinner -->
