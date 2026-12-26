@@ -55,10 +55,6 @@
     @keyframes subtlePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); } 70% { box-shadow: 0 0 0 10px rgba(37,99,235,0); } }
     .download-pulse { animation: subtlePulse 2.5s infinite; }
 
-    /* Feature card hover */
-    .feature-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-    .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 35px -10px rgba(37,99,235,.25); border-color: rgba(37,99,235,.6); }
-
     .stat-number { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -172,7 +168,7 @@
     </div>
   </header>
 
-  <!-- HERO (updated copy, no channel list) -->
+  <!-- HERO -->
   <section id="heroSection" class="relative w-full min-h-[450px] sm:min-h-[500px] lg:min-h-[560px] overflow-hidden bg-slate-900 border-b border-slate-800">
     <div class="absolute inset-0">
       <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBxnUkh7jJ8aUJjuMHL4Uo-tBVsvSC-Bv3rxH8nB_qF9hyEmEG8CItsNAJ&s=10" alt="Hero Background" class="w-full h-full object-cover object-center opacity-30 mix-blend-luminosity" />
@@ -206,7 +202,7 @@
     </div>
   </section>
 
-  <!-- MAIN — feature-first landing (no channel grid) -->
+  <!-- MAIN -->
   <main id="homeMain" class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 relative z-10">
 
     <!-- Quick stats / value props -->
@@ -226,113 +222,6 @@
       <div class="bg-[#111827] border border-slate-800 rounded-xl p-5 text-center">
         <div class="stat-number text-3xl font-black text-purple-400 mb-1">24/7</div>
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Streaming</p>
-      </div>
-    </section>
-
-    <!-- Feature cards -->
-    <section>
-      <div class="text-center mb-10">
-        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">Everything you need, <span class="text-blue-500">in one place</span></h3>
-        <p class="text-slate-400 max-w-2xl mx-auto">Stream TV Nepal brings together live channels, movies, and series with a clean, fast experience.</p>
-      </div>
-      <div class="grid md:grid-cols-3 gap-6">
-
-        <!-- Live TV -->
-        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
-          <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-4">
-            <i class="fa-solid fa-tv text-blue-400 text-xl"></i>
-          </div>
-          <h4 class="text-white font-bold text-lg mb-2">Live TV Channels</h4>
-          <p class="text-slate-400 text-sm mb-5 flex-1">Nepali, Indian, sports, news, music and more — all streaming live in one player with an easy channel switcher.</p>
-          <button onclick="openLive()" class="self-start text-sm font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1">
-            Open Live TV <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </button>
-        </div>
-
-        <!-- Movies -->
-        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
-          <div class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center mb-4">
-            <i class="fa-regular fa-circle-play text-pink-400 text-xl"></i>
-          </div>
-          <h4 class="text-white font-bold text-lg mb-2">Movies</h4>
-          <p class="text-slate-400 text-sm mb-5 flex-1">Browse a growing collection of movies across genres. Curated and ready to watch whenever you are.</p>
-          <a href="movies.html" class="self-start text-sm font-semibold text-pink-400 hover:text-pink-300 flex items-center gap-1">
-            Browse Movies <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </a>
-        </div>
-
-        <!-- Series -->
-        <div class="feature-card bg-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col">
-          <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mb-4">
-            <i class="fa-solid fa-layer-group text-purple-400 text-xl"></i>
-          </div>
-          <h4 class="text-white font-bold text-lg mb-2">Series & Shows</h4>
-          <p class="text-slate-400 text-sm mb-5 flex-1">Catch up on popular series and shows. Organized by season and episode for a seamless binge.</p>
-          <a href="series.html" class="self-start text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1">
-            Explore Series <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Category quick links (no channel list, just buttons) -->
-    <section>
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-bold text-white tracking-wide border-l-4 border-blue-500 pl-3">Jump into a category</h3>
-        <button onclick="openLive()" class="text-xs text-blue-400 hover:text-blue-300 font-semibold">
-          See all live <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>
-        </button>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button onclick="openCategory('nepali')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-red-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-red-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-mountain-sun text-red-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Nepali</span>
-        </button>
-        <button onclick="openCategory('news')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-sky-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-sky-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-newspaper text-sky-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">News</span>
-        </button>
-        <button onclick="openCategory('sports')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-green-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-green-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-futbol text-green-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Sports</span>
-        </button>
-        <button onclick="openCategory('entertainment')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-masks-theater text-amber-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Entertainment</span>
-        </button>
-        <button onclick="openCategory('music')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-purple-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-music text-purple-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Music</span>
-        </button>
-        <button onclick="openCategory('movies')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-pink-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-pink-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-film text-pink-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Movies</span>
-        </button>
-        <button onclick="openCategory('kids')" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-cyan-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-cyan-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-child text-cyan-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">Kids</span>
-        </button>
-        <button onclick="openLive()" class="bg-[#111827] hover:bg-[#1a2332] border border-slate-800 hover:border-blue-500/60 rounded-xl p-4 flex items-center gap-3 transition-all group">
-          <div class="w-9 h-9 rounded-lg bg-blue-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-border-all text-blue-400"></i>
-          </div>
-          <span class="text-sm font-semibold text-slate-200 group-hover:text-white">All Live</span>
-        </button>
       </div>
     </section>
 
@@ -508,14 +397,12 @@
       return out;
     }
 
-    const dynamicRowsEl = document.getElementById('dynamicRows'); // may be null now, guard
     const statChannelsEl = document.getElementById('statChannels');
 
     function updateStats() {
       if (statChannelsEl) statChannelsEl.textContent = channels.length;
     }
 
-    // Used only in player panel
     function createChannelCard(ch, i) {
       const bgClass = ch.logoUrl ? 'bg-white' : 'bg-[#161b26]';
       const textClass = ch.logoUrl ? 'text-slate-900' : 'text-white';
@@ -535,8 +422,7 @@
         </div>`;
     }
 
-    // No longer used to render home grid; kept for safety and future use in panel
-    function renderHomeRows() { /* removed channel list from homepage */ updateStats(); }
+    function renderHomeRows() { updateStats(); }
 
     async function loadPlaylists() {
       const loaded = [];
@@ -723,6 +609,7 @@
     setFilter('all');
     updateStats();
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"87327fcf53be41f08c37151b64e8f4d9","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
